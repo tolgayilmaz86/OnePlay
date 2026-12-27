@@ -1,0 +1,63 @@
+# clang-tidy checks for OnePlay. Run them with tools/tidy.sh (see its header for the options).
+#
+# What they are for:
+# - bugprone-*: likely bugs, such as a suspicious string compare, a size computed in int then
+#   widened, or a moved-from object that is used again.
+# - performance-*: needless copies and allocations, such as a std::string passed by value.
+# - cppcoreguidelines-special-member-functions, -virtual-class-destructor, -slicing: ownership
+#   and class-design mistakes (rule of five, a polymorphic base without a virtual destructor).
+# - google-explicit-constructor: a one-argument constructor that converts implicitly.
+# - modernize-make-shared/-make-unique, -use-nodiscard, -use-override: the project's conventions.
+# - readability-else-after-return: prefer early returns to else branches after return.
+# - readability-function-cognitive-complexity: flags functions that are hard to follow, the
+#   worklist for splitting them.
+#
+# Left out, with the reason:
+# - bugprone-easily-swappable-parameters: most of the math API (x, y, z, w) would be reported.
+# - bugprone-narrowing-conversions: the compilers' conversion warnings (-Wconversion, C4244)
+#   cover it, and are being turned on module by module.
+# - performance-enum-size: switching every enum to a smaller underlying type is not worth it.
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-narrowing-conversions,
+  performance-*,
+  -performance-enum-size,
+  cppcoreguidelines-special-member-functions,
+  cppcoreguidelines-virtual-class-destructor,
+  cppcoreguidelines-slicing,
+  google-explicit-constructor,
+  misc-redundant-expression,
+  misc-misplaced-const,
+  misc-unused-using-decls,
+  modernize-make-shared,
+  modernize-make-unique,
+  modernize-use-nodiscard,
+  modernize-use-override,
+  modernize-use-nullptr,
+  modernize-use-equals-default,
+  modernize-use-equals-delete,
+  readability-else-after-return,
+  readability-function-cognitive-complexity,
+  readability-inconsistent-declaration-parameter-name,
+  readability-misleading-indentation,
+  readability-redundant-smartptr-get
+
+CheckOptions:
+  readability-function-cognitive-complexity.Threshold: 40
+  readability-function-cognitive-complexity.DescribeBasicIncrements: false
+  # Macros such as GL_ASSERT and assert expand to loops and conditions the reader does not see.
+  readability-function-cognitive-complexity.IgnoreMacros: true
+  cppcoreguidelines-special-member-functions.AllowSoleDefaultDtor: true
+  cppcoreguidelines-special-member-functions.AllowMissingMoveFunctionsWhenCopyIsDeleted: true
+  modernize-use-nodiscard.ReplacementString: '[[nodiscard]]'
+  # A Result must be checked. Functions that return one are [[nodiscard]], which the compilers
+  # enforce; this also catches one that is not, with either Result type (see core/Result.h).
+  bugprone-unused-return-value.CheckedReturnTypes: '::OnePlay::Core::Detail::Expected;::std::expected'
+
+# The engine's, the samples' and the tests' own headers; never those of third-party libraries.
+# Either slash: on Windows, clang-tidy joins an include folder and a header path with a backslash.
+HeaderFilterRegex: '.*[/\\](OnePlayLib|samples|tests)[/\\].*'
+ExcludeHeaderFilterRegex: '.*[/\\](build|vcpkg_installed)[/\\].*'
+FormatStyle: none

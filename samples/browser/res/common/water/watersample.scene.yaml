@@ -1,0 +1,6 @@
+scene:
+  path: res/common/water/pond.gpb
+
+  node:
+    - {id: Ground, material: "res/common/water/watersample.material.yaml#ground"}
+    - {id: Water, material: "res/common/water/watersample.material.yaml#water"}

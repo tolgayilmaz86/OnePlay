@@ -1,0 +1,34 @@
+form:
+  id: VIRTUAL GAMEPAD
+  theme: res/common/gamepad.theme.yaml
+  autoWidth: true
+  autoHeight: true
+
+  container:
+    - id: left
+      alignment: ALIGN_BOTTOM_LEFT
+      size: [300, 300]
+      joystick:
+        style: joystickStyle
+        size: [256, 256]
+        alignment: ALIGN_VCENTER_HCENTER
+        radius: 32
+
+    - id: right
+      alignment: ALIGN_BOTTOM_RIGHT
+      size: [256, 256]
+      container:
+        id: inner
+        size: [200, 200]
+        alignment: ALIGN_VCENTER_HCENTER
+        button:
+          - id: A
+            mapping: BUTTON_A
+            style: buttonAStyle
+            size: [96, 96]
+            alignment: ALIGN_BOTTOM_LEFT
+          - id: B
+            mapping: BUTTON_B
+            style: buttonBStyle
+            size: [96, 96]
+            alignment: ALIGN_TOP_RIGHT

@@ -1,0 +1,16 @@
+scene:
+  path: res/common/sample.gpb
+
+  node:
+    - id: duck
+      url: res/common/duck.gpb#duck
+      material: res/common/duck.material.yaml
+      translate: [2, -1, -1]
+      rotate: [0.0, 1.0, 0.0, 180]
+    - {id: cube, material: "res/common/sample.material.yaml#cube"}
+    - {id: cone, material: "res/common/sample.material.yaml#cone"}
+    - {id: cylinder, material: "res/common/sample.material.yaml#cylinder"}
+    - {id: torus, material: "res/common/sample.material.yaml#torus"}
+    - {id: pipe, material: "res/common/sample.material.yaml#red"}
+    - {id: sphere, material: "res/common/sample.material.yaml#sphere"}
+  physics: {gravity: [0.0, -9.8, 0.0]}

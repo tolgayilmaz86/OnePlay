@@ -1,0 +1,375 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 26,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "windows-msvc",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+      "architecture": {
+        "value": "x64",
+        "strategy": "external"
+      },
+      "toolset": {
+        "value": "host=x64",
+        "strategy": "external"
+      },
+      "vendor": {
+        "microsoft.com/VisualStudioSettings/CMake/1.0": {
+          "vsInstanceVersion": 17
+        }
+      },
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "cl",
+        "VCPKG_TARGET_TRIPLET": "x64-windows",
+        "VCPKG_INSTALLED_DIR": "${sourceDir}/build/vcpkg_installed"
+      },
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      }
+    },
+    {
+      "name": "debug",
+      "displayName": "Debug",
+      "description": "MSVC x64, Ninja, debug build",
+      "inherits": "windows-msvc",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "debug-mem",
+      "displayName": "Debug with leak detection",
+      "description": "MSVC x64, Ninja, debug build that tracks heap allocations and reports leaks on exit",
+      "inherits": "debug",
+      "cacheVariables": {
+        "ONEPLAY_MEM_LEAK_DETECTION": "ON"
+      }
+    },
+    {
+      "name": "debug-asan",
+      "displayName": "Debug with AddressSanitizer",
+      "description": "MSVC x64, Ninja, debug build with AddressSanitizer; run the tests and the sample tour with it",
+      "inherits": "debug",
+      "cacheVariables": {
+        "ONEPLAY_SANITIZE": "address"
+      }
+    },
+    {
+      "name": "release",
+      "displayName": "Release",
+      "description": "MSVC x64, Ninja, optimised build",
+      "inherits": "windows-msvc",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "minimal",
+      "displayName": "Minimal Release",
+      "description": "MSVC x64, Ninja, optimised build with every optional engine module off",
+      "inherits": "release",
+      "cacheVariables": {
+        "ONEPLAY_PARTICLES": "OFF",
+        "ONEPLAY_SPRITES": "OFF",
+        "ONEPLAY_TERRAIN": "OFF",
+        "ONEPLAY_AI": "OFF",
+        "ONEPLAY_AUDIO": "OFF",
+        "ONEPLAY_PHYSICS": "OFF",
+        "ONEPLAY_ANIMATION": "OFF",
+        "ONEPLAY_UI": "OFF",
+        "ONEPLAY_GAMEPAD": "OFF"
+      }
+    },
+    {
+      "name": "linux-gcc",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "g++",
+        "VCPKG_TARGET_TRIPLET": "x64-linux",
+        "VCPKG_INSTALLED_DIR": "${sourceDir}/build/vcpkg_installed-linux"
+      },
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      }
+    },
+    {
+      "name": "linux-gcc-debug",
+      "displayName": "Linux GCC Debug",
+      "description": "GCC x64, Ninja, debug build",
+      "inherits": "linux-gcc",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "linux-gcc-debug-mem",
+      "displayName": "Linux GCC Debug with leak detection",
+      "description": "GCC x64, Ninja, debug build that tracks heap allocations and reports leaks on exit",
+      "inherits": "linux-gcc-debug",
+      "cacheVariables": {
+        "ONEPLAY_MEM_LEAK_DETECTION": "ON"
+      }
+    },
+    {
+      "name": "linux-gcc-asan",
+      "displayName": "Linux GCC Debug with AddressSanitizer and UBSan",
+      "description": "GCC x64, Ninja, debug build with the address and undefined-behaviour sanitizers",
+      "inherits": "linux-gcc-debug",
+      "cacheVariables": {
+        "ONEPLAY_SANITIZE": "address;undefined"
+      }
+    },
+    {
+      "name": "linux-gcc-release",
+      "displayName": "Linux GCC Release",
+      "description": "GCC x64, Ninja, optimised build",
+      "inherits": "linux-gcc",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "linux-gcc-minimal",
+      "displayName": "Linux GCC Minimal Release",
+      "description": "GCC x64, Ninja, optimised build with every optional engine module off",
+      "inherits": "linux-gcc-release",
+      "cacheVariables": {
+        "ONEPLAY_PARTICLES": "OFF",
+        "ONEPLAY_SPRITES": "OFF",
+        "ONEPLAY_TERRAIN": "OFF",
+        "ONEPLAY_AI": "OFF",
+        "ONEPLAY_AUDIO": "OFF",
+        "ONEPLAY_PHYSICS": "OFF",
+        "ONEPLAY_ANIMATION": "OFF",
+        "ONEPLAY_UI": "OFF",
+        "ONEPLAY_GAMEPAD": "OFF"
+      }
+    },
+    {
+      "name": "linux-gcc14-debug",
+      "displayName": "Linux GCC 14 Debug",
+      "description": "GCC 14 x64, Ninja, debug build; checks the newest GCC as well",
+      "inherits": "linux-gcc-debug",
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "g++-14"
+      }
+    },
+    {
+      "name": "linux-gcc14-cxx23",
+      "displayName": "Linux GCC 14 C++23 Debug",
+      "description": "GCC 14 x64, Ninja, debug build in C++23 with Core::Result on std::expected; checks that switching to C++23 needs no code changes",
+      "inherits": "linux-gcc14-debug",
+      "cacheVariables": {
+        "ONEPLAY_STD_EXPECTED": "ON"
+      }
+    },
+    {
+      "name": "linux-gles-debug",
+      "displayName": "Linux GCC OpenGL ES Debug",
+      "description": "GCC x64, Ninja, debug build that renders with OpenGL ES 3, the WebGL 2 feature set",
+      "inherits": "linux-gcc-debug",
+      "cacheVariables": {
+        "ONEPLAY_GLES": "ON"
+      }
+    },
+    {
+      "name": "web",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+      "cacheVariables": {
+        "VCPKG_TARGET_TRIPLET": "wasm32-emscripten",
+        "VCPKG_CHAINLOAD_TOOLCHAIN_FILE": "$env{EMSDK}/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake",
+        "VCPKG_INSTALLED_DIR": "${sourceDir}/build/vcpkg_installed-web"
+      },
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      }
+    },
+    {
+      "name": "web-debug",
+      "displayName": "Web Debug",
+      "description": "Emscripten, WebAssembly and WebGL 2, debug build",
+      "inherits": "web",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "web-release",
+      "displayName": "Web Release",
+      "description": "Emscripten, WebAssembly and WebGL 2, optimised build",
+      "inherits": "web",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "web-minimal-release",
+      "displayName": "Web Minimal Release",
+      "description": "Emscripten, WebAssembly and WebGL 2, optimised build with every optional engine module off",
+      "inherits": "web-release",
+      "cacheVariables": {
+        "ONEPLAY_PARTICLES": "OFF",
+        "ONEPLAY_SPRITES": "OFF",
+        "ONEPLAY_TERRAIN": "OFF",
+        "ONEPLAY_AI": "OFF",
+        "ONEPLAY_AUDIO": "OFF",
+        "ONEPLAY_PHYSICS": "OFF",
+        "ONEPLAY_ANIMATION": "OFF",
+        "ONEPLAY_UI": "OFF",
+        "ONEPLAY_GAMEPAD": "OFF"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "debug",
+      "displayName": "Debug",
+      "configurePreset": "debug"
+    },
+    {
+      "name": "debug-mem",
+      "displayName": "Debug with leak detection",
+      "configurePreset": "debug-mem"
+    },
+    {
+      "name": "debug-asan",
+      "displayName": "Debug with AddressSanitizer",
+      "configurePreset": "debug-asan"
+    },
+    {
+      "name": "release",
+      "displayName": "Release",
+      "configurePreset": "release"
+    },
+    {
+      "name": "minimal",
+      "displayName": "Minimal Release",
+      "configurePreset": "minimal"
+    },
+    {
+      "name": "linux-gcc-debug",
+      "displayName": "Linux GCC Debug",
+      "configurePreset": "linux-gcc-debug"
+    },
+    {
+      "name": "linux-gcc-debug-mem",
+      "displayName": "Linux GCC Debug with leak detection",
+      "configurePreset": "linux-gcc-debug-mem"
+    },
+    {
+      "name": "linux-gcc-asan",
+      "displayName": "Linux GCC Debug with AddressSanitizer and UBSan",
+      "configurePreset": "linux-gcc-asan"
+    },
+    {
+      "name": "linux-gcc-release",
+      "displayName": "Linux GCC Release",
+      "configurePreset": "linux-gcc-release"
+    },
+    {
+      "name": "linux-gcc-minimal",
+      "displayName": "Linux GCC Minimal Release",
+      "configurePreset": "linux-gcc-minimal"
+    },
+    {
+      "name": "linux-gcc14-debug",
+      "displayName": "Linux GCC 14 Debug",
+      "configurePreset": "linux-gcc14-debug"
+    },
+    {
+      "name": "linux-gcc14-cxx23",
+      "displayName": "Linux GCC 14 C++23 Debug",
+      "configurePreset": "linux-gcc14-cxx23"
+    },
+    {
+      "name": "linux-gles-debug",
+      "displayName": "Linux GCC OpenGL ES Debug",
+      "configurePreset": "linux-gles-debug"
+    },
+    {
+      "name": "web-debug",
+      "displayName": "Web Debug",
+      "configurePreset": "web-debug"
+    },
+    {
+      "name": "web-release",
+      "displayName": "Web Release",
+      "configurePreset": "web-release"
+    },
+    {
+      "name": "web-minimal-release",
+      "displayName": "Web Minimal Release",
+      "configurePreset": "web-minimal-release"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "debug",
+      "configurePreset": "debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "debug-asan",
+      "configurePreset": "debug-asan",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "release",
+      "configurePreset": "release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-gcc-debug",
+      "configurePreset": "linux-gcc-debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-gcc-asan",
+      "configurePreset": "linux-gcc-asan",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-gcc-release",
+      "configurePreset": "linux-gcc-release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-gcc14-cxx23",
+      "configurePreset": "linux-gcc14-cxx23",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}

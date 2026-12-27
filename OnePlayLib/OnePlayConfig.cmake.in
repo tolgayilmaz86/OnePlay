@@ -1,0 +1,21 @@
+# find_package(OnePlay) reads this file. It finds the libraries OnePlay links, defines the target
+# OnePlay::OnePlayLib, and sets OnePlay_RESOURCES to the folder with the engine's resources.
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+find_dependency(GLEW)
+find_dependency(OpenGL)
+find_dependency(PNG)
+if("@ONEPLAY_PLATFORM@" STREQUAL "posix")
+    find_dependency(SDL3 CONFIG)
+endif()
+if("@ONEPLAY_PHYSICS@")
+    find_dependency(Bullet CONFIG)
+endif()
+if("@ONEPLAY_AUDIO@")
+    find_dependency(Vorbis CONFIG)
+    find_dependency(OpenAL CONFIG)
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/OnePlayTargets.cmake")
+set(OnePlay_RESOURCES "${CMAKE_CURRENT_LIST_DIR}/res")

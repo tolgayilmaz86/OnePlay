@@ -1,0 +1,8 @@
+# clang-tidy checks for the tests: the engine's (../.clang-tidy), with these left out:
+#
+# - bugprone-unchecked-optional-access: a test checks an optional with
+#   ASSERT_TRUE(value.has_value()), which ends the test when it is empty, but the check cannot see
+#   through Google Test's macros and reports every use of the value after it.
+InheritParentConfig: true
+Checks: >
+  -bugprone-unchecked-optional-access

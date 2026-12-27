@@ -1,0 +1,4 @@
+audio:
+  - {id: backgroundTrack, path: res/common/audio/background_track.ogg, looped: true}
+  - {id: engine, path: res/common/audio/engine_loop.ogg, looped: true}
+  - {id: braking, path: res/common/audio/braking.wav}

@@ -1,0 +1,66 @@
+/**
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+#include <oneplay/Base.h>
+#include <oneplay/physics/Bullet.h>
+#include <oneplay/physics/PhysicsSocketConstraint.h>
+#include <oneplay/scenes/Node.h>
+
+using namespace OnePlay::Math;
+
+namespace OnePlay::Physics {
+
+    //----------------------------------------------------------------------------
+    PhysicsSocketConstraint::PhysicsSocketConstraint(PhysicsRigidBody* a, PhysicsRigidBody* b) noexcept
+        : PhysicsConstraint(a, b) {
+        assert(a && a->_body && a->getNode());
+        if (b) {
+            assert(b->_body && b->getNode());
+            Vector3 origin = centerOfMassMidpoint(*a->getNode(), *b->getNode());
+            btTransform frameInA = getTransformOffset(*a->getNode(), origin);
+            btTransform frameInB = getTransformOffset(*b->getNode(), origin);
+
+            _constraint = std::make_unique<btPoint2PointConstraint>(*a->_body, *b->_body, frameInA.getOrigin(),
+                                                                    frameInB.getOrigin());
+        } else {
+            _constraint = std::make_unique<btPoint2PointConstraint>(*a->_body, btVector3(0.0f, 0.0f, 0.0f));
+        }
+    }
+
+    //----------------------------------------------------------------------------
+    PhysicsSocketConstraint::PhysicsSocketConstraint(PhysicsRigidBody* a, const Vector3& translationOffsetA,
+                                                     PhysicsRigidBody* b, const Vector3& translationOffsetB) noexcept
+        : PhysicsConstraint(a, b) {
+        assert(a && a->_body && a->getNode());
+
+        // Take scale into account for the first node's translation offset.
+        Vector3 sA;
+        a->getNode()->getWorldMatrix().getScale(&sA);
+        Vector3 tA(translationOffsetA.x * sA.x, translationOffsetA.y * sA.y, translationOffsetA.z * sA.z);
+
+        if (b) {
+            assert(b->_body && b->getNode());
+
+            // Take scale into account for the second node's translation offset.
+            Vector3 sB;
+            b->getNode()->getWorldMatrix().getScale(&sB);
+            Vector3 tB(translationOffsetB.x * sB.x, translationOffsetB.y * sB.y, translationOffsetB.z * sB.z);
+
+            _constraint =
+                std::make_unique<btPoint2PointConstraint>(*a->_body, *b->_body, toBtVector3(tA), toBtVector3(tB));
+        } else {
+            _constraint = std::make_unique<btPoint2PointConstraint>(*a->_body, toBtVector3(tA));
+        }
+    }
+
+}  // namespace OnePlay::Physics

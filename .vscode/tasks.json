@@ -1,0 +1,92 @@
+{
+  // Tasks of type "cmake" come from the CMake Tools extension. They run inside the
+  // Visual Studio developer environment and use the configure/build preset selected
+  // in the status bar (debug, debug-mem or release).
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "CMake: configure",
+      "type": "cmake",
+      "command": "configure",
+      "problemMatcher": []
+    },
+    {
+      "label": "CMake: build all",
+      "type": "cmake",
+      "command": "build",
+      "targets": ["all"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": ["$msCompile"]
+    },
+    {
+      "label": "CMake: clean",
+      "type": "cmake",
+      "command": "clean",
+      "problemMatcher": []
+    },
+    {
+      "label": "CMake: clean rebuild",
+      "type": "cmake",
+      "command": "cleanRebuild",
+      "targets": ["all"],
+      "group": "build",
+      "problemMatcher": ["$msCompile"]
+    },
+    {
+      "label": "CMake: build OnePlayLib",
+      "type": "cmake",
+      "command": "build",
+      "targets": ["OnePlayLib"],
+      "group": "build",
+      "problemMatcher": ["$msCompile"]
+    },
+    {
+      "label": "CMake: build sample-basketmaster",
+      "type": "cmake",
+      "command": "build",
+      "targets": ["sample-basketmaster"],
+      "group": "build",
+      "problemMatcher": ["$msCompile"]
+    },
+    {
+      "label": "CMake: build sample-browser",
+      "type": "cmake",
+      "command": "build",
+      "targets": ["sample-browser"],
+      "group": "build",
+      "problemMatcher": ["$msCompile"]
+    },
+    {
+      "label": "CMake: build sample-character",
+      "type": "cmake",
+      "command": "build",
+      "targets": ["sample-character"],
+      "group": "build",
+      "problemMatcher": ["$msCompile"]
+    },
+    {
+      "label": "CMake: build sample-racer",
+      "type": "cmake",
+      "command": "build",
+      "targets": ["sample-racer"],
+      "group": "build",
+      "problemMatcher": ["$msCompile"]
+    },
+    {
+      "label": "CMake: build sample-spaceship",
+      "type": "cmake",
+      "command": "build",
+      "targets": ["sample-spaceship"],
+      "group": "build",
+      "problemMatcher": ["$msCompile"]
+    },
+    {
+      "label": "CMake: build sample-viewer",
+      "type": "cmake",
+      "command": "build",
+      "targets": ["sample-viewer"],
+      "group": "build",
+      "problemMatcher": ["$msCompile"]
+    }
+  ]
+}

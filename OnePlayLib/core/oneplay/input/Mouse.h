@@ -1,0 +1,49 @@
+/**
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+#pragma once
+
+#include <oneplay/Base.h>
+
+#include <cstdint>
+
+namespace OnePlay::Input {
+
+    /**
+     * Defines a mouse event.
+     */
+    class Mouse {
+    public:
+        /**
+         * The mouse event type.
+         */
+        enum class MouseEvent : uint8_t {
+            MOUSE_PRESS_LEFT_BUTTON,
+            MOUSE_RELEASE_LEFT_BUTTON,
+            MOUSE_PRESS_MIDDLE_BUTTON = 3,
+            MOUSE_RELEASE_MIDDLE_BUTTON = 4,
+            MOUSE_PRESS_RIGHT_BUTTON = 5,
+            MOUSE_RELEASE_RIGHT_BUTTON = 6,
+            MOUSE_MOVE = 7,
+            MOUSE_WHEEL = 8
+        };
+        using enum MouseEvent;
+
+    private:
+        /**
+         * Constructor. Used internally.
+         */
+        Mouse() noexcept;
+    };
+
+}  // namespace OnePlay::Input

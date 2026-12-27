@@ -1,0 +1,60 @@
+# Builds the samples for the web and publishes them on GitHub Pages.
+#
+# release.yml starts it for each version. To start it by hand: Actions > Web demo > Run workflow.
+# The repository's Settings > Pages > Source must be "GitHub Actions".
+name: Web demo
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-demo
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    env:
+      EMSDK_VERSION: 5.0.7  # the last major version that supports Chromium 83 (docs/building.md)
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the build tools
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - uses: ./.github/actions/setup-vcpkg
+        with:
+          cache-name: web
+      - name: Install Emscripten
+        run: |
+          git clone -q --depth 1 https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
+          "$RUNNER_TEMP/emsdk/emsdk" install "$EMSDK_VERSION"
+          "$RUNNER_TEMP/emsdk/emsdk" activate "$EMSDK_VERSION"
+      - name: Build
+        run: |
+          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+          export VCPKG_ROOT="$ONEPLAY_VCPKG"
+          cmake --preset web-release
+          cmake --build --preset web-release
+      - name: Collect the site
+        run: |
+          mkdir site
+          cp build/web-release/bin/sample-*.{html,js,wasm,data} samples/web/index.html site/
+          cp -r docs/images site/images
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,3 @@
+# Shell scripts keep LF line endings on every checkout: bash on Linux and in WSL cannot run CRLF
+# scripts, and core.autocrlf would otherwise give them CRLF on Windows.
+*.sh text eol=lf

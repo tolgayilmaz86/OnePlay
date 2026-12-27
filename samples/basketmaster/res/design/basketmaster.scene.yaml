@@ -1,0 +1,33 @@
+scene:
+  path: res/design/basketmaster.gpb
+  activeCamera: Camera
+
+  node:
+    - id: Background
+      material: res/design/basketmaster.material.yaml#Background__BackGroundTex
+      collisionObject: res/design/basketmaster.physics.yaml#Background
+
+    - id: Court
+      material: res/design/basketmaster.material.yaml#Court__CourtTex
+      collisionObject: res/design/basketmaster.physics.yaml#Court
+
+    - id: Grass
+      material: res/design/basketmaster.material.yaml#Grass__GrassTex
+      collisionObject: res/design/basketmaster.physics.yaml#Grass
+
+    - id: Basketball
+      material: res/design/basketmaster.material.yaml#Basketball__BasketballTex
+      collisionObject: res/design/basketmaster.physics.yaml#Basketball
+      tags: {dynamic: ""}
+
+    - id: Hoop
+      material: res/design/basketmaster.material.yaml#Hoop__HoopTex
+      collisionObject: res/design/basketmaster.physics.yaml#Hoop
+
+    - id: Pot
+      material: res/design/basketmaster.material.yaml#Material__PotTex_png
+      collisionObject: res/design/basketmaster.physics.yaml#Pot
+
+    - id: Score
+      collisionObject: res/design/basketmaster.physics.yaml#Score
+      tags: {transparent: ""}

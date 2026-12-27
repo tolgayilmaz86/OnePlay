@@ -1,0 +1,198 @@
+theme:
+  id: mainMenu
+  texture: default-theme.png
+  # Global theme variables
+  # The look is flat dark gray with green for focus,
+  # press and selection. The colours are painted into default-theme.png,
+  # which res/design/make_default_theme.py draws; that script also prints
+  # every region used below. Tints stay white, because a tint multiplies
+  # the atlas and can only darken it.
+  ${normalColor}: "#ffffffff"
+  ${textColor}: "#ffffffff"
+  ${font}: roboto.gpb
+  ${buttonFont}: roboto-medium.gpb
+  ${fontSize}: 16
+  ${disabledOpacity}: 0.5
+
+  # Image lists
+  imageList:
+    - id: normalImages
+      color: ${normalColor}
+      image:
+        - {id: unchecked, region: [4, 68, 34, 34]}
+        - {id: checked, region: [80, 68, 34, 34]}
+        - {id: unselected, region: [4, 106, 34, 34]}
+        - {id: selected, region: [80, 106, 34, 34]}
+        - {id: minCap, region: [4, 144, 8, 17]}
+        - {id: track, region: [12, 144, 64, 17]}
+        - {id: maxCap, region: [76, 144, 8, 17]}
+        - {id: marker, region: [88, 144, 27, 27]}
+        - {id: textCaret, region: [181, 144, 3, 22]}
+        - {id: scrollBarTopCap, region: [188, 144, 10, 6]}
+        - {id: verticalScrollBar, region: [188, 150, 10, 2]}
+        - {id: scrollBarBottomCap, region: [188, 152, 10, 6]}
+        - {id: scrollBarLeftCap, region: [216, 144, 6, 10]}
+        - {id: horizontalScrollBar, region: [222, 144, 2, 10]}
+        - {id: scrollBarRightCap, region: [224, 144, 6, 10]}
+
+    - id: hoverImages
+      extends: normalImages
+      image:
+        - {id: unchecked, region: [42, 68, 34, 34]}
+        - {id: checked, region: [118, 68, 34, 34]}
+        - {id: unselected, region: [42, 106, 34, 34]}
+        - {id: marker, region: [119, 144, 27, 27]}
+        - {id: scrollBarTopCap, region: [202, 144, 10, 6]}
+        - {id: verticalScrollBar, region: [202, 150, 10, 2]}
+        - {id: scrollBarBottomCap, region: [202, 152, 10, 6]}
+        - {id: scrollBarLeftCap, region: [234, 144, 6, 10]}
+        - {id: horizontalScrollBar, region: [240, 144, 2, 10]}
+        - {id: scrollBarRightCap, region: [242, 144, 6, 10]}
+
+    - id: activeImages
+      extends: hoverImages
+      image: {id: marker, region: [150, 144, 27, 27]}
+
+  # Skin definitions
+  # #1c1c1c with a 1 px #575757 edge and 6 px corners.
+  skin:
+    - id: FormSkin
+      border: {left: 8, right: 8, top: 8, bottom: 8}
+      region: [4, 4, 32, 32]
+      color: ${normalColor}
+
+    # #444 at 50 % alpha, 6 px corners, no edge.
+    - id: PanelSkin
+      border: {left: 10, right: 10, top: 10, bottom: 10}
+      region: [40, 4, 32, 32]
+      color: ${normalColor}
+
+    # #444 with a 1 px #575757 edge and 4 px corners.
+    - id: ButtonSkin
+      border: {left: 6, right: 6, top: 6, bottom: 6}
+      region: [4, 40, 24, 24]
+      color: ${normalColor}
+    - {id: ButtonSkinHover, extends: ButtonSkin, region: [32, 40, 24, 24]}
+
+    # 2 px green edge.
+    - id: ButtonSkinFocus
+      extends: ButtonSkin
+      region: [60, 40, 24, 24]
+
+    # Green fill while pressed.
+    - id: ButtonSkinActive
+      extends: ButtonSkin
+      region: [88, 40, 24, 24]
+    - {id: ButtonPrimarySkin, extends: ButtonSkin, region: [116, 40, 24, 24]}
+    - {id: ButtonPrimarySkinHover, extends: ButtonSkin, region: [144, 40, 24, 24]}
+    - {id: ButtonPrimarySkinFocus, extends: ButtonSkin, region: [172, 40, 24, 24]}
+    - {id: ButtonPrimarySkinActive, extends: ButtonSkin, region: [200, 40, 24, 24]}
+
+    # #121212 fill with a #999 underline, like a Material filled field.
+    - id: TextBoxSkin
+      border: {left: 8, right: 8, top: 8, bottom: 8}
+      region: [76, 4, 32, 32]
+      color: ${normalColor}
+    - {id: TextBoxSkinHover, extends: TextBoxSkin, region: [112, 4, 32, 32]}
+
+    # 2 px green underline.
+    - id: TextBoxSkinFocus
+      extends: TextBoxSkin
+      region: [148, 4, 32, 32]
+
+  # Styles
+  style:
+    - id: Form
+      padding: {left: 2, right: 2, top: 2, bottom: 2}
+      stateNormal: {skin: FormSkin, imageList: normalImages}
+      stateHover: {imageList: hoverImages}
+      stateActive: {imageList: activeImages}
+      stateDisabled: {opacity: "${disabledOpacity}"}
+
+    - id: Container
+      stateNormal: {imageList: normalImages}
+      stateHover: {imageList: hoverImages}
+      stateActive: {imageList: activeImages}
+      stateDisabled: {opacity: "${disabledOpacity}"}
+
+    - id: Label
+      stateNormal:
+        font: ${font}
+        fontSize: ${fontSize}
+        textColor: ${textColor}
+        textAlignment: ALIGN_VCENTER_LEFT
+      stateDisabled: {opacity: "${disabledOpacity}"}
+
+    # Skin border 6 + padding keeps the old outer size (border 12 + padding 8/4).
+    - id: Button
+      padding: {left: 14, right: 14, top: 10, bottom: 10}
+      stateNormal:
+        skin: ButtonSkin
+        font: ${buttonFont}
+        textColor: ${textColor}
+        fontSize: ${fontSize}
+        textAlignment: ALIGN_VCENTER_HCENTER
+      stateHover: {skin: ButtonSkinHover}
+      stateActive: {skin: ButtonSkinActive}
+      stateFocus: {skin: ButtonSkinFocus}
+      stateDisabled: {opacity: "${disabledOpacity}"}
+
+    # Green at rest, for the main action on a form.
+    - id: ButtonPrimary
+      extends: Button
+      stateNormal: {skin: ButtonPrimarySkin}
+      stateHover: {skin: ButtonPrimarySkinHover}
+      stateActive: {skin: ButtonPrimarySkinActive}
+      stateFocus: {skin: ButtonPrimarySkinFocus}
+
+    - id: CheckBox
+      extends: Label
+      stateNormal: {imageList: normalImages}
+      stateHover: {imageList: hoverImages}
+      stateActive: {imageList: activeImages}
+      stateFocus: {imageList: hoverImages}
+    - {id: RadioButton, extends: CheckBox}
+
+    - id: TextBox
+      stateNormal:
+        skin: TextBoxSkin
+        imageList: normalImages
+        font: ${font}
+        fontSize: ${fontSize}
+        textColor: ${textColor}
+        textAlignment: ALIGN_TOP_LEFT
+      stateHover: {skin: TextBoxSkinHover}
+      stateActive: {skin: TextBoxSkinFocus}
+      stateFocus: {skin: TextBoxSkinFocus}
+      stateDisabled: {opacity: "${disabledOpacity}"}
+
+    - id: Slider
+      stateNormal:
+        imageList: normalImages
+        font: ${font}
+        fontSize: ${fontSize}
+        textColor: ${textColor}
+        textAlignment: ALIGN_TOP_LEFT
+      stateHover: {imageList: hoverImages}
+      stateActive: {imageList: activeImages}
+      stateFocus: {imageList: hoverImages}
+      stateDisabled: {opacity: "${disabledOpacity}"}
+
+    - id: Image
+      stateDisabled: {opacity: "${disabledOpacity}"}
+
+    # Empty style that has no skin
+    - id: Empty
+
+    # Style that can be used as a background for a container
+    - id: Panel
+      stateNormal:
+        skin: PanelSkin
+        font: ${font}
+        fontSize: ${fontSize}
+        textColor: ${textColor}
+        textAlignment: ALIGN_VCENTER_HCENTER
+        imageList: normalImages
+      stateHover: {imageList: hoverImages}
+      stateActive: {imageList: activeImages}
+      stateDisabled: {opacity: "${disabledOpacity}"}

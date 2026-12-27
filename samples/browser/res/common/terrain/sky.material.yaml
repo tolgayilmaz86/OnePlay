@@ -1,0 +1,16 @@
+material:
+  id: sky
+  u_worldViewProjectionMatrix: WORLD_VIEW_PROJECTION_MATRIX
+
+  sampler:
+    id: u_diffuseTexture
+    path: res/common/terrain/sky.dds
+    mipmap: true
+    wrapS: REPEAT
+    wrapT: REPEAT
+    minFilter: LINEAR_MIPMAP_LINEAR
+    magFilter: LINEAR
+  renderState: {cullFace: true, depthTest: true}
+
+  technique:
+    pass: {vertexShader: res/shaders/textured.vert, fragmentShader: res/shaders/textured.frag}

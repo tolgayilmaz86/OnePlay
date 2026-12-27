@@ -1,0 +1,11 @@
+form:
+  id: physicsScene
+  layout: LAYOUT_VERTICAL
+  width: 200
+  alignment: ALIGN_BOTTOM_LEFT
+
+  button:
+    - {id: shapeButton, width: 100%, text: Sphere}
+    - {id: throwButton, extends: shapeButton, text: Throw}
+    - {id: wireframeButton, extends: shapeButton, text: Solid}
+    - {id: drawDebugButton, extends: shapeButton, text: Normal}

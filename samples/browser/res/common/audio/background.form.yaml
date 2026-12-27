@@ -1,0 +1,33 @@
+form:
+  id: backgroundControls
+  layout: LAYOUT_VERTICAL
+  alignment: ALIGN_VCENTER_LEFT
+  size: [270, 430]
+  label: {id: title, text: Background Music, fontSize: 32}
+
+  button:
+    - {id: playButton, text: Play, size: [250, 50]}
+    - {id: pauseButton, text: Pause, size: [250, 50]}
+    - {id: resumeButton, text: Resume, size: [250, 50]}
+    - {id: rewindButton, text: Rewind, size: [250, 50]}
+    - {id: stopButton, text: Stop, size: [250, 50]}
+  checkbox: {id: loopCheckBox, text: Loop Audio}
+
+  slider:
+    - id: gainSlider
+      width: 250
+      orientation: HORIZONTAL
+      min: 0
+      max: 1
+      value: 0.5
+      text: Gain
+      valueTextVisible: false
+
+    - id: pitchSlider
+      width: 250
+      orientation: HORIZONTAL
+      min: 0.1
+      max: 5
+      value: 1
+      text: Pitch
+      valueTextVisible: false

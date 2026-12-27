@@ -1,0 +1,18 @@
+{
+  "cmake.useCMakePresets": "always",
+  "cmake.configureOnOpen": true,
+  "cmake.buildBeforeRun": true,
+  "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
+  "files.exclude": {
+    "**/.vs": true
+  },
+  "search.exclude": {
+    "build/**": true,
+    "lib/**": true,
+    "**/Debug/**": true,
+    "**/Release/**": true
+  },
+  "files.watcherExclude": {
+    "**/build/**": true
+  }
+}

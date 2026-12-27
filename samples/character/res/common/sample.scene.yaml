@@ -1,0 +1,120 @@
+scene:
+  path: res/common/sample.gpb
+
+  node:
+    - {id: boycharacter, collisionObject: "res/common/sample.physics.yaml#boy"}
+
+    - id: boymesh
+      material: res/common/sample.material.yaml#boy
+      tags: {dynamic: ""}
+
+    - id: boyshadow
+      material: res/common/sample.material.yaml#boyshadow
+      tags: {transparent: "", dynamic: ""}
+    - {id: camera, collisionObject: "res/common/sample.physics.yaml#camera"}
+
+    - id: tabletop
+      material: res/common/sample.material.yaml#tabletop
+      collisionObject: res/common/sample.physics.yaml#table
+
+    - id: tableleg1
+      material: res/common/sample.material.yaml#tableleg1
+      collisionObject: res/common/sample.physics.yaml#table
+
+    - id: tableleg2
+      material: res/common/sample.material.yaml#tableleg2
+      collisionObject: res/common/sample.physics.yaml#table
+
+    - id: tableleg3
+      material: res/common/sample.material.yaml#tableleg3
+      collisionObject: res/common/sample.physics.yaml#table
+
+    - id: tableleg4
+      material: res/common/sample.material.yaml#tableleg4
+      collisionObject: res/common/sample.physics.yaml#table
+
+    - id: greenchair1
+      material: res/common/sample.material.yaml#green
+      collisionObject: res/common/sample.physics.yaml#chair
+      tags: {dynamic: ""}
+    - {id: greenchair2, extends: greenchair1}
+    - {id: greenchair3, extends: greenchair1}
+
+    - id: bluechair1
+      material: res/common/sample.material.yaml#lightblue
+      collisionObject: res/common/sample.physics.yaml#chair
+      tags: {dynamic: ""}
+    - {id: bluechair2, extends: bluechair1}
+    - {id: bluechair3, extends: bluechair1}
+
+    - id: playtable
+      material: res/common/sample.material.yaml#playtable
+      collisionObject: res/common/sample.physics.yaml#staticBox
+
+    - id: easel
+      material: res/common/sample.material.yaml#easel
+      collisionObject: res/common/sample.physics.yaml#staticBox
+
+    - id: storageorganizer
+      material: res/common/sample.material.yaml#storageorganizer
+      collisionObject: res/common/sample.physics.yaml#staticBox
+
+    - id: floor
+      material: res/common/sample.material.yaml#floor
+      collisionObject: res/common/sample.physics.yaml#staticBox
+
+    - id: wallwest
+      material: res/common/sample.material.yaml#wallwest
+      collisionObject: res/common/sample.physics.yaml#staticBox
+
+    - id: walleast
+      material: res/common/sample.material.yaml#walleast
+      collisionObject: res/common/sample.physics.yaml#staticBox
+
+    - id: wallnorth
+      material: res/common/sample.material.yaml#wallnorth
+      collisionObject: res/common/sample.physics.yaml#staticBox
+
+    - id: wallsouth
+      material: res/common/sample.material.yaml#wallsouth
+      collisionObject: res/common/sample.physics.yaml#staticBox
+
+    - id: walloverhang
+      material: res/common/sample.material.yaml#walloverhang
+      collisionObject: res/common/sample.physics.yaml#staticMesh
+    - {id: windowledge, material: "res/common/sample.material.yaml#windowledge"}
+
+    - id: door
+      material: res/common/sample.material.yaml#door
+      collisionObject: res/common/sample.physics.yaml#staticBox
+
+    - id: doorframe
+      material: res/common/sample.material.yaml#doorframe
+      collisionObject: res/common/sample.physics.yaml#staticBox
+
+    - id: bookshelf
+      material: res/common/sample.material.yaml#bookshelf
+      collisionObject: res/common/sample.physics.yaml#staticBox
+    - {id: book, material: "res/common/sample.material.yaml#book"}
+
+    - id: toybox
+      material: res/common/sample.material.yaml#toybox
+      collisionObject: res/common/sample.physics.yaml#staticBox
+    - {id: floortiles, material: "res/common/sample.material.yaml#floortiles"}
+
+    - id: basketball
+      material: res/common/sample.material.yaml#basketball
+      collisionObject: res/common/sample.physics.yaml#basketball
+      tags: {dynamic: ""}
+
+    - id: basketballnet
+      material: res/common/sample.material.yaml#basketballnet
+      collisionObject: res/common/sample.physics.yaml#staticBox
+
+    - id: backboard
+      material: res/common/sample.material.yaml#backboard
+      collisionObject: res/common/sample.physics.yaml#staticBox
+
+  physics:
+    # TODO: Fixme Gravity is set to 3x normal gravity to compenate for larger scale of scene. Bug
+    gravity: [0.0, -29.4, 0.0]

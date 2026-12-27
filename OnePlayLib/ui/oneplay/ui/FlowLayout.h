@@ -1,0 +1,106 @@
+/**
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+#pragma once
+
+#include <oneplay/Base.h>
+#include <oneplay/core/Factory.h>
+#include <oneplay/ui/Layout.h>
+
+namespace OnePlay::UI {
+
+    /**
+     * Defines a flow layout.
+     *
+     * A flow layout arranges controls in order, left-to-right, row by row and wraps.
+     */
+    class FlowLayout : public Layout {
+        friend class Form;
+        friend class Container;
+
+    public:
+        /**
+         * Constructor.
+         *
+         * @param key Only FlowLayout's own factories can make it.
+         */
+        explicit FlowLayout(Core::FactoryKey<FlowLayout> /*key*/) noexcept {}
+
+        /**
+         * Create a FlowLayout.
+         *
+         * @return A FlowLayout object.
+         */
+        [[nodiscard]] static std::shared_ptr<FlowLayout> create() noexcept;
+
+        /**
+         * Get the type of this Layout.
+         *
+         * @return Layout::LAYOUT_FLOW
+         */
+        [[nodiscard]] Layout::Type getType() const noexcept override {
+            return Layout::LAYOUT_FLOW;
+        }
+
+        /**
+         * Returns the horizontal spacing between controls in the layout.
+         *
+         * @return The horizontal spacing between controls.
+         */
+        [[nodiscard]] int getHorizontalSpacing() const noexcept {
+            return _horizontalSpacing;
+        }
+
+        /**
+         * Returns the vertical spacing between controls in the layout.
+         *
+         * @return The vertical spacing between controls.
+         */
+        [[nodiscard]] int getVerticalSpacing() const noexcept {
+            return _verticalSpacing;
+        }
+
+        /**
+         * Sets the spacing to add between controls in the layout.
+         *
+         * @param horizontalSpacing The horizontal spacing between controls.
+         * @param verticalSpacing The vertical spacing between controls.
+         */
+        void setSpacing(int horizontalSpacing, int verticalSpacing) noexcept;
+
+    protected:
+        /**
+         * Update the controls contained by the specified container.
+         *
+         * @param container The container to update.
+         */
+        void update(const Container* container) noexcept override;
+
+        /**
+         * Horizontal spacing between controls.
+         */
+        int _horizontalSpacing{0};
+
+        /**
+         * Vertical spacing between controls.
+         */
+        int _verticalSpacing{0};
+
+    private:
+        /**
+         * Constructor.
+         */
+        FlowLayout(const FlowLayout& copy) = delete;
+    };
+
+}  // namespace OnePlay::UI

@@ -1,0 +1,61 @@
+/**
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+#include <oneplay/Base.h>
+#include <oneplay/physics/Bullet.h>
+#include <oneplay/physics/PhysicsHingeConstraint.h>
+#include <oneplay/scenes/Node.h>
+
+using namespace OnePlay::Math;
+
+namespace OnePlay::Physics {
+
+    //----------------------------------------------------------------------------
+    void PhysicsHingeConstraint::setLimits(Radians minAngle, Radians maxAngle, float bounciness) noexcept {
+        // Use the defaults for softness (0.9) and biasFactor (0.3).
+        assert(_constraint);
+        static_cast<btHingeConstraint*>(_constraint.get())
+            ->setLimit(minAngle.value(), maxAngle.value(), 0.9f, 0.3f, bounciness);
+    }
+
+    //----------------------------------------------------------------------------
+    PhysicsHingeConstraint::PhysicsHingeConstraint(PhysicsRigidBody* a, const Quaternion& rotationOffsetA,
+                                                   const Vector3& translationOffsetA, PhysicsRigidBody* b,
+                                                   const Quaternion& rotationOffsetB,
+                                                   const Vector3& translationOffsetB) noexcept
+        : PhysicsConstraint(a, b) {
+        assert(a && a->_body && a->getNode());
+
+        // Take scale into account for the first node's translation offset.
+        Vector3 sA;
+        a->getNode()->getWorldMatrix().getScale(&sA);
+        Vector3 tA(translationOffsetA.x * sA.x, translationOffsetA.y * sA.y, translationOffsetA.z * sA.z);
+
+        if (b) {
+            assert(b->_body && b->getNode());
+
+            // Take scale into account for the second node's translation offset.
+            Vector3 sB;
+            b->getNode()->getWorldMatrix().getScale(&sB);
+            Vector3 tB(translationOffsetB.x * sB.x, translationOffsetB.y * sB.y, translationOffsetB.z * sB.z);
+
+            btTransform frameInA(toBtQuaternion(rotationOffsetA), toBtVector3(tA));
+            btTransform frameInB(toBtQuaternion(rotationOffsetB), toBtVector3(tB));
+            _constraint = std::make_unique<btHingeConstraint>(*a->_body, *b->_body, frameInA, frameInB);
+        } else {
+            btTransform frameInA(toBtQuaternion(rotationOffsetA), toBtVector3(tA));
+            _constraint = std::make_unique<btHingeConstraint>(*a->_body, frameInA);
+        }
+    }
+
+}  // namespace OnePlay::Physics

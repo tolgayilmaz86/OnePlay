@@ -1,0 +1,37 @@
+form:
+  id: gamepad
+  theme: res/common/gamepad.theme.yaml
+  size: 100%, 100%
+
+  container:
+    - id: left
+      alignment: ALIGN_BOTTOM_LEFT
+      size: [300, 300]
+      consumeEvents: false
+      joystick:
+        index: 0
+        style: joystickStyle
+        size: [256, 256]
+        alignment: ALIGN_VCENTER_HCENTER
+        radius: 32
+
+    - id: right
+      alignment: ALIGN_BOTTOM_RIGHT
+      size: [256, 256]
+      consumeEvents: false
+      container:
+        id: inner
+        size: [230, 230]
+        alignment: ALIGN_VCENTER_HCENTER
+        consumeEvents: false
+        button:
+          - id: accelerate
+            mapping: BUTTON_A
+            style: buttonAStyle
+            size: [128, 128]
+            alignment: ALIGN_BOTTOM_LEFT
+          - id: brake
+            mapping: BUTTON_B
+            style: buttonBStyle
+            size: [128, 128]
+            alignment: ALIGN_TOP_RIGHT

@@ -1,0 +1,32 @@
+theme:
+  id: gamepad
+  texture: "@gamepad"
+
+  imageList:
+    id: joystickImages
+
+    image:
+      - {id: outer, region: [0, 0, 256, 256]}
+      - {id: inner, region: [256, 0, 256, 256]}
+
+  skin:
+    - id: base
+      border: {left: 1, right: 1, top: 1, bottom: 1}
+    - {id: buttonAActiveSkin, extends: base, region: [0, 304, 160, 160]}
+    - {id: buttonANormalSkin, extends: base, region: [176, 304, 160, 160]}
+    - {id: buttonBActiveSkin, extends: base, region: [383, 304, 160, 160]}
+    - {id: buttonBNormalSkin, extends: base, region: [561, 304, 160, 160]}
+
+  style:
+    - id: joystickStyle
+      stateNormal: {imageList: joystickImages}
+
+    - id: buttonAStyle
+      stateNormal: {skin: buttonANormalSkin}
+      stateActive: {skin: buttonAActiveSkin}
+
+    - id: buttonBStyle
+      stateNormal: {skin: buttonBNormalSkin}
+      stateActive: {skin: buttonBActiveSkin}
+    - {id: form}
+    - {id: container}

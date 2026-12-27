@@ -1,0 +1,266 @@
+form:
+  id: particleEditor
+  ${leftWidth}: 195
+  size: 95%, 100%
+  consumeInputEvents: false
+  style: Empty
+
+  container:
+    - id: leftSide
+      layout: LAYOUT_VERTICAL
+      width: ${leftWidth}
+      container:
+        - id: saveLoad
+          style: Form
+          width: 100%
+          layout: LAYOUT_VERTICAL
+          button:
+            - {id: save, width: 100%, text: Save}
+            - {id: load, extends: save, text: Load}
+        # Image settings
+        - id: image
+          style: Form
+          width: 100%
+          layout: {type: LAYOUT_VERTICAL, spacing: 5}
+          label: {text: Image, fontSize: 18}
+          image: {id: sprite, path: res/fire.png, size: [120, 120]}
+          container:
+            id: imageSettings
+            width: 100%
+            layout: LAYOUT_VERTICAL
+            radioButton:
+              - id: additive
+                text: Additive
+                group: blendMode
+                height: 25
+                selected: true
+              - {id: transparent, extends: additive, text: Transparent, selected: false}
+              - {id: multiply, extends: transparent, text: Multiply, selected: false}
+              - {id: opaque, extends: transparent, text: Opaque, selected: false}
+            container:
+              - width: 100%
+                label: {text: "Frame Count:", alignment: ALIGN_VCENTER_LEFT}
+                textBox: {id: frameCount, text: 1, size: [60, 32], position: [110, 0]}
+              - width: 100%
+                label: {text: "Frame Width:", alignment: ALIGN_VCENTER_LEFT}
+                textBox: {id: frameWidth, text: 1, size: [60, 32], position: [110, 0]}
+              - width: 100%
+                label: {text: "Frame Height:", alignment: ALIGN_VCENTER_LEFT}
+                textBox: {id: frameHeight, text: 1, size: [60, 32], position: [110, 0]}
+            button: {id: updateFrames, width: 100%, text: Update}
+        # Emission settings
+        - id: emission
+          style: Form
+          layout: LAYOUT_VERTICAL
+          width: ${leftWidth}
+          # Burst emission
+          button:
+            id: emit
+            width: 100%
+            text: Emit
+          label: {id: spacer, size: [5, 5]}
+          # Emission rate
+          slider:
+            - id: emissionRate
+              width: 100%
+              orientation: HORIZONTAL
+              min: 1
+              max: 500
+              value: 100
+              step: 1
+              text: Emission Rate
+              textAlignment: ALIGN_TOP_HCENTER
+              valueTextVisible: true
+              valueTextAlignment: ALIGN_BOTTOM_HCENTER
+              valueTextPrecision: 2
+            - id: burstSize
+              extends: emissionRate
+              text: Burst Size
+              value: 20
+              max: 50
+              step: 1
+          # Start / Stop Emitter
+          checkBox:
+            id: started
+            text: Running
+            checked: true
+      button: {id: reset, width: "${leftWidth}", text: Reset}
+
+    - id: particleProperties
+      style: Form
+      alignment: ALIGN_TOP_RIGHT
+      y: 50
+      size: 210, 100%
+      layout: LAYOUT_VERTICAL
+      scroll: SCROLL_VERTICAL
+      scrollBarsAutoHide: false
+      children:
+        # Particle Size
+        - label:
+            id: titleSize
+            padding: {bottom: 5}
+            text: Particle Size
+            fontSize: 18
+        - slider:
+            id: startMin
+            width: 100%
+            orientation: HORIZONTAL
+            min: 0
+            max: 10
+            value: 1
+            step: 0.1
+            text: Min Begin
+            textAlignment: ALIGN_TOP_HCENTER
+            valueTextVisible: true
+            valueTextAlignment: ALIGN_BOTTOM_HCENTER
+            valueTextPrecision: 2
+        - slider: {id: startMax, extends: startMin, text: Max Begin}
+        - slider: {id: endMin, extends: startMin, text: Min End}
+        - slider: {id: endMax, extends: startMin, text: Max End}
+        # Energy
+        - label:
+            id: titleEnergy
+            extends: titleSize
+            text: Energy
+        - slider:
+            id: energyMin
+            width: 100%
+            orientation: HORIZONTAL
+            min: 0
+            max: 5000
+            step: 1
+            text: Min
+            textAlignment: ALIGN_TOP_HCENTER
+            valueTextVisible: true
+            valueTextAlignment: ALIGN_BOTTOM_HCENTER
+            valueTextPrecision: 2
+        - slider: {id: energyMax, extends: energyMin, text: Max}
+        # Start color
+        - label:
+            id: titleStartColor
+            extends: titleSize
+            text: Start Color
+        - slider:
+            id: startRed
+            width: 100%
+            orientation: HORIZONTAL
+            min: 0
+            max: 1
+            text: Red
+            textAlignment: ALIGN_TOP_HCENTER
+            valueTextVisible: true
+            valueTextAlignment: ALIGN_BOTTOM_HCENTER
+            valueTextPrecision: 2
+        - slider: {id: startGreen, extends: startRed, text: Green}
+        - slider: {id: startBlue, extends: startRed, text: Blue}
+        - slider: {id: startAlpha, extends: startRed, text: Alpha}
+        # End color
+        - label:
+            id: titleEndColor
+            extends: titleSize
+            text: End Color
+        - slider: {id: endRed, extends: startRed}
+        - slider: {id: endGreen, extends: startGreen}
+        - slider: {id: endBlue, extends: startBlue}
+        - slider: {id: endAlpha, extends: startAlpha}
+        # Position
+        - label:
+            id: titlePosition
+            extends: titleSize
+            text: Position
+        - slider:
+            id: posX
+            extends: startRed
+            min: -2
+            max: 2
+            step: 0.1
+            text: X
+        - slider: {id: posY, extends: posX, text: Y}
+        - slider: {id: posZ, extends: posX, text: Z}
+        # Position variance
+        - label:
+            id: titlePositionVar
+            extends: titleSize
+            text: Position Var.
+        - slider:
+            id: posVarX
+            extends: startRed
+            min: 0
+            max: 10
+            text: X
+        - slider: {id: posVarY, extends: posVarX, text: Y}
+        - slider: {id: posVarZ, extends: posVarX, text: Z}
+        # Initial velocity
+        - label:
+            id: titleVelocity
+            extends: titleSize
+            text: Velocity
+        - slider:
+            id: velocityX
+            extends: posVarX
+            min: -10
+            max: 10
+            text: X
+        - slider: {id: velocityY, extends: velocityX, text: Y}
+        - slider: {id: velocityZ, extends: velocityX, text: Z}
+        # Velocity variance
+        - label:
+            id: titleVelocityVar
+            extends: titleSize
+            text: Velocity Var.
+        - slider: {id: velocityVarX, extends: posVarX}
+        - slider: {id: velocityVarY, extends: posVarY}
+        - slider: {id: velocityVarZ, extends: posVarZ}
+        # Acceleration
+        - label:
+            id: titleAcceleration
+            extends: titleSize
+            text: Accel.
+        - slider: {id: accelX, extends: velocityX, text: X}
+        - slider: {id: accelY, extends: accelX, text: Y}
+        - slider: {id: accelZ, extends: accelX, text: Z}
+        # Acceleration variance
+        - label:
+            id: titleAccelerationVar
+            extends: titleSize
+            text: Accel. Var.
+        - slider: {id: accelVarX, extends: posVarX, text: X}
+        - slider: {id: accelVarY, extends: posVarX, text: Y}
+        - slider: {id: accelVarZ, extends: posVarX, text: Z}
+        # Local rotation speed
+        - label:
+            id: titleSpinSpeed
+            extends: titleSize
+            text: Spin Speed
+        - slider: {id: spinSpeedMin, extends: velocityX, text: Min}
+        - slider: {id: spinSpeedMax, extends: spinSpeedMin, text: Max}
+        # Rotation axis
+        - label:
+            id: titleRotationAxis
+            extends: titleSize
+            text: Axis Rotation
+        - slider: {id: axisX, extends: startRed, text: X}
+        - slider: {id: axisY, extends: axisX, text: Y}
+        - slider: {id: axisZ, extends: axisX, text: Z}
+        # Rotation axis variance
+        - label:
+            id: titleRotationAxisVar
+            extends: titleSize
+            text: Axis Var.
+        - slider: {id: axisVarX, extends: axisX, text: X}
+        - slider: {id: axisVarY, extends: axisVarX, text: Y}
+        - slider: {id: axisVarZ, extends: axisVarX, text: Z}
+        # Axis rotation speed
+        - label:
+            id: titleRotationSpeed
+            extends: titleSize
+            text: Rotation Speed
+        - slider: {id: rotationSpeedMin, extends: velocityX, text: Min}
+        - slider: {id: rotationSpeedMax, extends: rotationSpeedMin, text: Max}
+
+    # Camera Zoom
+    - id: zoom
+      alignment: ALIGN_BOTTOM_HCENTER
+      button:
+        - {id: zoomIn, width: 60, text: +, fontSize: 30}
+        - {id: zoomOut, extends: zoomIn, x: 60, text: "-"}

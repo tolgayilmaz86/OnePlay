@@ -1,0 +1,46 @@
+scene:
+  path: res/common/constraints.gpb
+
+  node:
+    - id: floor
+      material: res/common/physics.material.yaml#floor
+      collisionObject: res/common/constraints.physics.yaml#staticBox
+
+    - id: wall01
+      material: res/common/physics.material.yaml#floor
+      collisionObject: res/common/constraints.physics.yaml#staticBox
+
+    - id: wall02
+      material: res/common/physics.material.yaml#floor
+      collisionObject: res/common/constraints.physics.yaml#staticBox
+
+    - id: door01
+      material: res/common/physics.material.yaml#floor
+      collisionObject: res/common/constraints.physics.yaml#box
+
+    - id: door02
+      material: res/common/physics.material.yaml#floor
+      collisionObject: res/common/constraints.physics.yaml#staticBox
+
+    - id: wall03
+      material: res/common/physics.material.yaml#floor
+      collisionObject: res/common/constraints.physics.yaml#staticBox
+
+    - id: wall04
+      material: res/common/physics.material.yaml#floor
+      collisionObject: res/common/constraints.physics.yaml#staticBox
+
+    - id: sphere
+      material: res/common/physics.material.yaml#red
+      collisionObject: res/common/constraints.physics.yaml#ball
+
+  physics:
+    gravity: [0.0, -9.8, 0.0]
+
+    constraint:
+      type: HINGE
+      rigidBodyA: door01
+      # rotationOffsetA = 0.0, 1.0, 0.0, 90.0
+      translationOffsetA: [-5.0, 0.0, 0]
+      limits: [0.0, 360.0, 0.0]
+      # breakingImpulse = 80.0

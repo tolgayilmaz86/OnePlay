@@ -1,0 +1,102 @@
+/**
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+#pragma once
+
+#include "FreeCamera.h"
+#include "OnePlayAll.h"
+
+/**
+ * Base class for all of the samples.
+ *
+ * The goal is to provide an interface that matches the Game class.
+ * This way you can easily copy the code from your sample into a game.
+ */
+class Sample {
+    friend class SamplesGame;
+
+public:
+    static const Game::State& UNINITIALIZED;
+    static const Game::State& RUNNING;
+    static const Game::State& PAUSED;
+    static const Game::ClearFlags& CLEAR_COLOR;
+    static const Game::ClearFlags& CLEAR_DEPTH;
+    static const Game::ClearFlags& CLEAR_STENCIL;
+    static const Game::ClearFlags& CLEAR_COLOR_DEPTH;
+    static const Game::ClearFlags& CLEAR_COLOR_STENCIL;
+    static const Game::ClearFlags& CLEAR_DEPTH_STENCIL;
+    static const Game::ClearFlags& CLEAR_COLOR_DEPTH_STENCIL;
+
+    static bool isVsync();
+    static void setVsync(bool enable);
+    static long getAbsoluteTime();
+    static long getGameTime();
+    Game::State getState() const;
+    int run();
+    void exit();
+    void frame();
+    unsigned int getFrameRate() const;
+    const Rectangle& getViewport() const;
+    void setViewport(const Rectangle& viewport);
+    unsigned int getWidth() const;
+    unsigned int getHeight() const;
+    float getAspectRatio() const;
+    void clear(Game::ClearFlags flags, const Vector4& clearColor, float clearDepth, int clearStencil);
+    void clear(Game::ClearFlags flags, float red, float green, float blue, float alpha, float clearDepth,
+               int clearStencil);
+    void displayKeyboard(bool display);
+    virtual void keyEvent(Keyboard::KeyEvent evt, Keyboard::Key key);
+    virtual void touchEvent(Touch::TouchEvent evt, int x, int y, unsigned int contactIndex);
+    virtual bool mouseEvent(Mouse::MouseEvent evt, int x, int y, int wheelDelta);
+    bool hasMouse();
+    bool isMouseCaptured();
+    void setMouseCaptured(bool captured);
+    void setMultiTouch(bool enabled);
+    bool isMultiTouch() const;
+    bool hasAccelerometer() const;
+    void getAccelerometerValues(float* pitch, float* roll);
+    void getSensorValues(float* accelX, float* accelY, float* accelZ, float* gyroX, float* gyroY, float* gyroZ);
+    /** Flies the given camera node with the keyboard and touch, or stops when it is nullptr. */
+    void enableFreeCamera(Node* cameraNode);
+    void setFreeCameraSpeed(float normal, float fast);
+    /** The free camera every sample shares. SamplesGame passes it input and updates. */
+    static FreeCamera& getFreeCamera();
+    bool isGestureSupported(Gesture::GestureEvent evt);
+    void registerGesture(Gesture::GestureEvent evt);
+    void unregisterGesture(Gesture::GestureEvent evt);
+    bool isGestureRegistered(Gesture::GestureEvent evt);
+    virtual void gestureSwipeEvent(int x, int y, int direction);
+    virtual void gesturePinchEvent(int x, int y, float scale);
+    virtual void gestureTapEvent(int x, int y);
+    virtual void gestureLongTapEvent(int x, int y, float duration);
+    virtual void gestureDragEvent(int x, int y);
+    virtual void gestureDropEvent(int x, int y);
+    virtual void gamepadEvent(Gamepad::GamepadEvent evt, Gamepad* gamepad);
+    unsigned int getGamepadCount() const;
+    Gamepad* getGamepad(unsigned int index, bool preferPhysical = true) const;
+
+    virtual ~Sample();
+
+protected:
+    Sample();
+    virtual void initialize() = 0;
+    virtual void finalize() = 0;
+    virtual void update(float elapsedTime) = 0;
+    virtual void render(float elapsedTime) = 0;
+    static void drawFrameRate(const FontPtr& font, const Vector4& color, unsigned int x, unsigned int y,
+                              unsigned int fps);
+
+private:
+    Sample(const Sample&);
+    Sample& operator=(const Sample&);
+};

@@ -1,0 +1,172 @@
+/**
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+#include <oneplay/Base.h>
+#include <oneplay/math/MathUtil.h>
+#include <oneplay/math/Vector3.h>
+
+#include <algorithm>
+
+namespace OnePlay::Math {
+
+    //----------------------------------------------------------------------------
+    Vector3::Vector3(float x, float y, float z) noexcept : x(x), y(y), z(z) {}
+
+    //----------------------------------------------------------------------------
+    Vector3::Vector3(const float* array) noexcept {
+        set(array);
+    }
+
+    //----------------------------------------------------------------------------
+    Vector3::Vector3(const Vector3& p1, const Vector3& p2) noexcept {
+        set(p1, p2);
+    }
+
+    //----------------------------------------------------------------------------
+    Vector3 Vector3::fromColor(unsigned int color) noexcept {
+        float components[3];
+        int componentIndex = 0;
+        for (int i = 2; i >= 0; --i) {
+            int component = (color >> i * 8) & 0x0000ff;
+
+            components[componentIndex++] = static_cast<float>(component) / 255.0f;
+        }
+
+        Vector3 value(components);
+        return value;
+    }
+
+    //----------------------------------------------------------------------------
+    const Vector3& Vector3::zero() noexcept {
+        static Vector3 value(0.0f, 0.0f, 0.0f);
+        return value;
+    }
+
+    //----------------------------------------------------------------------------
+    const Vector3& Vector3::one() noexcept {
+        static Vector3 value(1.0f, 1.0f, 1.0f);
+        return value;
+    }
+
+    //----------------------------------------------------------------------------
+    const Vector3& Vector3::unitX() noexcept {
+        static Vector3 value(1.0f, 0.0f, 0.0f);
+        return value;
+    }
+
+    //----------------------------------------------------------------------------
+    const Vector3& Vector3::unitY() noexcept {
+        static Vector3 value(0.0f, 1.0f, 0.0f);
+        return value;
+    }
+
+    //----------------------------------------------------------------------------
+    const Vector3& Vector3::unitZ() noexcept {
+        static Vector3 value(0.0f, 0.0f, 1.0f);
+        return value;
+    }
+
+    //----------------------------------------------------------------------------
+    Radians Vector3::angle(const Vector3& v1, const Vector3& v2) noexcept {
+        float dx = v1.y * v2.z - v1.z * v2.y;
+        float dy = v1.z * v2.x - v1.x * v2.z;
+        float dz = v1.x * v2.y - v1.y * v2.x;
+
+        return Radians(atan2f(sqrt(dx * dx + dy * dy + dz * dz) + kFloatSmall, dot(v1, v2)));
+    }
+
+    //----------------------------------------------------------------------------
+    void Vector3::add(const Vector3& v1, const Vector3& v2, Vector3* dst) noexcept {
+        assert(dst);
+
+        dst->x = v1.x + v2.x;
+        dst->y = v1.y + v2.y;
+        dst->z = v1.z + v2.z;
+    }
+
+    //----------------------------------------------------------------------------
+    void Vector3::clamp(const Vector3& min, const Vector3& max) noexcept {
+        assert(!(min.x > max.x || min.y > max.y || min.z > max.z));
+
+        // Clamp the x, y, and z values.
+        x = std::clamp(x, min.x, max.x);
+        y = std::clamp(y, min.y, max.y);
+        z = std::clamp(z, min.z, max.z);
+    }
+
+    //----------------------------------------------------------------------------
+    void Vector3::clamp(const Vector3& v, const Vector3& min, const Vector3& max, Vector3* dst) noexcept {
+        assert(dst);
+        assert(!(min.x > max.x || min.y > max.y || min.z > max.z));
+
+        // Clamp the x, y, and z values.
+        dst->x = std::clamp(v.x, min.x, max.x);
+        dst->y = std::clamp(v.y, min.y, max.y);
+        dst->z = std::clamp(v.z, min.z, max.z);
+    }
+
+    //----------------------------------------------------------------------------
+    void Vector3::cross(const Vector3& v1, const Vector3& v2, Vector3* dst) noexcept {
+        assert(dst);
+
+        // NOTE: This code assumes Vector3 struct members are contiguous floats in memory.
+        // We might want to revisit this (and other areas of code that make this assumption)
+        // later to guarantee 100% safety/compatibility.
+        MathUtil::crossVector3(&v1.x, &v2.x, &dst->x);
+    }
+
+    //----------------------------------------------------------------------------
+    float Vector3::dot(const Vector3& v1, const Vector3& v2) noexcept {
+        return (v1.x * v2.x + v1.y * v2.y + v1.z * v2.z);
+    }
+
+    //----------------------------------------------------------------------------
+    void Vector3::set(float x, float y, float z) noexcept {
+        this->x = x;
+        this->y = y;
+        this->z = z;
+    }
+
+    //----------------------------------------------------------------------------
+    void Vector3::set(const float* array) noexcept {
+        assert(array);
+
+        x = array[0];
+        y = array[1];
+        z = array[2];
+    }
+
+    //----------------------------------------------------------------------------
+    void Vector3::set(const Vector3& v) noexcept {
+        this->x = v.x;
+        this->y = v.y;
+        this->z = v.z;
+    }
+
+    //----------------------------------------------------------------------------
+    void Vector3::set(const Vector3& p1, const Vector3& p2) noexcept {
+        x = p2.x - p1.x;
+        y = p2.y - p1.y;
+        z = p2.z - p1.z;
+    }
+
+    //----------------------------------------------------------------------------
+    void Vector3::subtract(const Vector3& v1, const Vector3& v2, Vector3* dst) noexcept {
+        assert(dst);
+
+        dst->x = v1.x - v2.x;
+        dst->y = v1.y - v2.y;
+        dst->z = v1.z - v2.z;
+    }
+
+}  // namespace OnePlay::Math

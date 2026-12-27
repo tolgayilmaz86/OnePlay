@@ -1,0 +1,83 @@
+form:
+  id: terrainForm
+  style: Empty
+  size: 100%, 100%
+  consumeInputEvents: false
+  padding: {left: 5, top: 5, right: 50, bottom: 5}
+
+  container:
+    - id: main
+      style: Form
+      width: 230
+      height: 310
+      consumeInputEvents: false
+      padding: {top: -5, left: -5}
+      label:
+        - id: plusButton
+          x: 12
+          visible: false
+          text: +
+          fontSize: 44
+        - {id: minusButton, extends: plusButton, visible: true, text: "-"}
+      container:
+        id: settings
+        consumeInputEvents: false
+        checkbox:
+          - id: wireframe
+            position: [10, 50]
+            text: Wireframe (1)
+            textAlignment: ALIGN_VCENTER_LEFT
+            fontSize: 16
+            checked: false
+          - id: patches
+            extends: wireframe
+            position: [10, 90]
+            text: Debug Patches (2)
+            checked: false
+          - id: physics
+            extends: wireframe
+            position: [10, 130]
+            text: Debug Physics (3)
+            checked: false
+          - id: lod
+            extends: wireframe
+            position: [10, 170]
+            text: Level of Detail (4)
+            checked: true
+          - id: culling
+            extends: wireframe
+            position: [10, 210]
+            text: Frustum Culling (5)
+            checked: true
+          - id: snapToGround
+            extends: wireframe
+            position: [10, 250]
+            text: Snap To Ground (6)
+            checked: true
+
+    - id: physicsSettings
+      style: Form
+      position: [0, 310]
+      width: 230
+      layout: LAYOUT_VERTICAL
+      consumeInputEvents: false
+      padding: {top: 5, left: 5, right: 5, bottom: 5}
+      button:
+        - {id: dropSphere, width: 100%, text: Drop Sphere}
+        - {id: dropBox, extends: dropSphere, text: Drop Box}
+        - {id: clearAll, extends: dropSphere, text: Remove All}
+
+    - id: messageBox
+      style: Form
+      alignment: ALIGN_VCENTER_HCENTER
+      width: 500
+      height: 50
+      consumeInputEvents: false
+      visible: false
+      label:
+        id: message
+        consumeInputEvents: false
+        size: 100%, 100%
+        font: res/ui/arial.gpb
+        fontSize: 24
+        textAlignment: ALIGN_VCENTER_HCENTER

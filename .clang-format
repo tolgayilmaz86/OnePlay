@@ -1,0 +1,59 @@
+---
+# Google style with 4-space indents and 120 columns, and include rules for OnePlay (see IncludeCategories).
+BasedOnStyle: Google
+
+IndentCaseLabels: true
+IndentWidth: 4
+NamespaceIndentation: All
+TabWidth: 4
+ColumnLimit: 120
+
+AccessModifierOffset: -4
+
+BreakConstructorInitializers: BeforeComma
+BreakInheritanceList: BeforeComma
+BreakBeforeBraces: Custom
+BraceWrapping:
+    AfterStruct: false
+    AfterClass: false
+    AfterEnum: false
+
+AlwaysBreakAfterReturnType: TopLevel
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortLambdasOnASingleLine: Empty
+AllowShortCaseLabelsOnASingleLine: true
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortBlocksOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowAllConstructorInitializersOnNextLine: false
+AlwaysBreakTemplateDeclarations: Yes
+IndentPPDirectives: BeforeHash
+
+FixNamespaceComments: true
+
+DerivePointerAlignment: false
+PointerAlignment: Left
+AlignOperands: true
+AlignEscapedNewlines: Left
+AlignConsecutiveMacros: true
+AlignTrailingComments: true
+SeparateDefinitionBlocks: Always
+# Groups: engine (<oneplay/...>, Base.h first), standard library, other libraries (Windows.h
+# first, the other Win32 headers need it), a sample's own "quoted" headers.
+IncludeBlocks: Regroup
+IncludeCategories:
+  - Regex:           '^<oneplay/Base\.h>'
+    Priority:        10
+    SortPriority:    9
+  - Regex:           '^<oneplay/'
+    Priority:        10
+  - Regex:           '^<[[:alnum:]_]+>'
+    Priority:        20
+  - Regex:           '^<[Ww]indows\.h>'
+    Priority:        30
+    SortPriority:    29
+  - Regex:           '^<.*>'
+    Priority:        30
+  - Regex:           '.*'
+    Priority:        40
+...

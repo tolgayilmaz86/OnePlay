@@ -1,0 +1,146 @@
+# Builds the library packages for Windows and Linux.
+#
+# A version tag, such as v1.1.0, also publishes them as a GitHub release and updates the web demo.
+# Started by hand (Actions > Library packages > Run workflow), it only builds them, and the run
+# keeps them for a week.
+name: Library packages
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer run for the same tag or branch replaces an older one.
+concurrency:
+  group: packages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  version:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Read the version, and check that the tag matches it
+        id: version
+        run: |
+          version=$(sed -nE 's/^ *VERSION ([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' CMakeLists.txt)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but CMakeLists.txt says $version."
+            exit 1
+          fi
+
+  windows:
+    needs: version
+    runs-on: windows-2022  # Visual Studio 2022
+    strategy:
+      matrix:
+        preset: [debug, release]  # MSVC cannot mix the two, so a game needs the one it is built as
+    env:
+      PACKAGE: oneplay-${{ needs.version.outputs.version }}-windows-x64-${{ matrix.preset }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-vcpkg
+        with:
+          cache-name: windows
+      # vcvars64.bat points VCPKG_ROOT at Visual Studio's own vcpkg, so set it afterwards.
+      - name: Build
+        shell: cmd
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
+          set "VCPKG_ROOT=%ONEPLAY_VCPKG%"
+          cmake --preset ${{ matrix.preset }} -DONEPLAY_BUILD_SAMPLES=OFF -DONEPLAY_BUILD_TOOLS=OFF -DONEPLAY_BUILD_TESTS=OFF || exit /b 1
+          cmake --build --preset ${{ matrix.preset }} || exit /b 1
+      # The tests run locally for now (tools/check.sh). Uncomment this step to run them here too.
+      # - name: Test
+      #   shell: cmd
+      #   run: |
+      #     for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
+      #     set "VCPKG_ROOT=%ONEPLAY_VCPKG%"
+      #     cmake --preset ${{ matrix.preset }} -DONEPLAY_BUILD_TESTS=ON || exit /b 1
+      #     cmake --build --preset ${{ matrix.preset }} || exit /b 1
+      #     ctest --preset ${{ matrix.preset }} || exit /b 1
+      - name: Package
+        shell: bash
+        run: |
+          cmake --install build/${{ matrix.preset }} --prefix "$PACKAGE"
+          cmake -E tar cf "$PACKAGE.zip" --format=zip "$PACKAGE"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.PACKAGE }}
+          path: ${{ env.PACKAGE }}.zip
+          retention-days: 7
+
+  linux:
+    needs: version
+    runs-on: ubuntu-24.04  # GCC 13
+    env:
+      PACKAGE: oneplay-${{ needs.version.outputs.version }}-linux-x64-release
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build autoconf automake libtool libltdl-dev python3-jinja2 \
+            libxmu-dev libxi-dev libgl-dev libglu1-mesa-dev \
+            libx11-dev libxft-dev libxext-dev libxrandr-dev libxcursor-dev libxss-dev libxtst-dev \
+            libwayland-dev libxkbcommon-dev libegl1-mesa-dev libgles2-mesa-dev
+      - uses: ./.github/actions/setup-vcpkg
+        with:
+          cache-name: linux
+      - name: Build
+        run: |
+          export VCPKG_ROOT="$ONEPLAY_VCPKG"
+          cmake --preset linux-gcc-release -DONEPLAY_BUILD_SAMPLES=OFF -DONEPLAY_BUILD_TOOLS=OFF -DONEPLAY_BUILD_TESTS=OFF
+          cmake --build --preset linux-gcc-release
+      # The tests run locally for now (tools/check.sh). Uncomment this step to run them here too.
+      # - name: Test
+      #   run: |
+      #     export VCPKG_ROOT="$ONEPLAY_VCPKG"
+      #     cmake --preset linux-gcc-release -DONEPLAY_BUILD_TESTS=ON
+      #     cmake --build --preset linux-gcc-release
+      #     ctest --preset linux-gcc-release
+      - name: Package
+        run: |
+          cmake --install build/linux-gcc-release --prefix "$PACKAGE"
+          tar czf "$PACKAGE.tar.gz" "$PACKAGE"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.PACKAGE }}
+          path: ${{ env.PACKAGE }}.tar.gz
+          retention-days: 7
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: [version, windows, linux]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write  # to make the release
+      actions: write   # to start the web demo's workflow
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: packages
+          merge-multiple: true
+      - name: Publish the release
+        run: |
+          # The version's part of CHANGELOG.md, without its heading. A release page needs full links.
+          awk -v version="$VERSION" '/^## /{ found = ($2 == version); next } found' CHANGELOG.md |
+            sed "s|](docs/|](https://github.com/$GITHUB_REPOSITORY/blob/v$VERSION/docs/|g" > notes.md
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            gh release upload "v$VERSION" packages/* --clobber
+          else
+            gh release create "v$VERSION" packages/* --verify-tag --title "OnePlay $VERSION" --notes-file notes.md
+          fi
+      # GitHub Pages accepts deployments from main only, so the demo has its own run there.
+      - name: Update the web demo
+        run: gh workflow run web-demo.yml --ref main

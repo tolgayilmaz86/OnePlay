@@ -1,0 +1,238 @@
+/**
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+#include <oneplay/Base.h>
+#include <oneplay/graphics/BoundingBox.h>
+#include <oneplay/graphics/BoundingSphere.h>
+#include <oneplay/graphics/Frustum.h>
+#include <oneplay/graphics/Plane.h>
+#include <oneplay/graphics/Ray.h>
+
+using namespace OnePlay::Math;
+
+namespace OnePlay::Graphics {
+
+    //----------------------------------------------------------------------------
+    Plane::Plane(const Vector3& normal, float distance) noexcept {
+        set(normal, distance);
+    }
+
+    //----------------------------------------------------------------------------
+    Plane::Plane(float normalX, float normalY, float normalZ, float distance) noexcept {
+        set(Vector3(normalX, normalY, normalZ), distance);
+    }
+
+    //----------------------------------------------------------------------------
+    void Plane::setNormal(const Vector3& normal) noexcept {
+        _normal = normal;
+        normalize();
+    }
+
+    //----------------------------------------------------------------------------
+    void Plane::setNormal(float x, float y, float z) noexcept {
+        _normal.set(x, y, z);
+        normalize();
+    }
+
+    //----------------------------------------------------------------------------
+    std::optional<Vector3> Plane::intersection(const Plane& p1, const Plane& p2, const Plane& p3) noexcept {
+        // The planes' normals must be all normalized (which we guarantee in the Plane class).
+        // Calculate the determinant of the matrix (i.e | n1 n2 n3 |).
+        float det = p1._normal.x * (p2._normal.y * p3._normal.z - p2._normal.z * p3._normal.y) -
+                    p2._normal.x * (p1._normal.y * p3._normal.z - p1._normal.z * p3._normal.y) +
+                    p3._normal.x * (p1._normal.y * p2._normal.z - p1._normal.z * p2._normal.y);
+
+        // If the determinant is zero, then the planes do not all intersect.
+        if (fabs(det) <= kEpsilon)
+            return std::nullopt;
+
+        // Create 3 points, one on each plane.
+        // (We just pick the point on the plane directly along its normal from the origin).
+        float p1x = -p1._normal.x * p1._distance;
+        float p1y = -p1._normal.y * p1._distance;
+        float p1z = -p1._normal.z * p1._distance;
+        float p2x = -p2._normal.x * p2._distance;
+        float p2y = -p2._normal.y * p2._distance;
+        float p2z = -p2._normal.z * p2._distance;
+        float p3x = -p3._normal.x * p3._distance;
+        float p3y = -p3._normal.y * p3._distance;
+        float p3z = -p3._normal.z * p3._distance;
+
+        // Calculate the cross products of the normals.
+        float c1x = (p2._normal.y * p3._normal.z) - (p2._normal.z * p3._normal.y);
+        float c1y = (p2._normal.z * p3._normal.x) - (p2._normal.x * p3._normal.z);
+        float c1z = (p2._normal.x * p3._normal.y) - (p2._normal.y * p3._normal.x);
+        float c2x = (p3._normal.y * p1._normal.z) - (p3._normal.z * p1._normal.y);
+        float c2y = (p3._normal.z * p1._normal.x) - (p3._normal.x * p1._normal.z);
+        float c2z = (p3._normal.x * p1._normal.y) - (p3._normal.y * p1._normal.x);
+        float c3x = (p1._normal.y * p2._normal.z) - (p1._normal.z * p2._normal.y);
+        float c3y = (p1._normal.z * p2._normal.x) - (p1._normal.x * p2._normal.z);
+        float c3z = (p1._normal.x * p2._normal.y) - (p1._normal.y * p2._normal.x);
+
+        // Calculate the point of intersection using the formula:
+        // x = (| n1 n2 n3 |)^-1 * [(x1 * n1)(n2 x n3) + (x2 * n2)(n3 x n1) + (x3 * n3)(n1 x n2)]
+        float s1 = p1x * p1._normal.x + p1y * p1._normal.y + p1z * p1._normal.z;
+        float s2 = p2x * p2._normal.x + p2y * p2._normal.y + p2z * p2._normal.z;
+        float s3 = p3x * p3._normal.x + p3y * p3._normal.y + p3z * p3._normal.z;
+        float detI = 1.0f / det;
+        return Vector3((s1 * c1x + s2 * c2x + s3 * c3x) * detI, (s1 * c1y + s2 * c2y + s3 * c3y) * detI,
+                       (s1 * c1z + s2 * c2z + s3 * c3z) * detI);
+    }
+
+    //----------------------------------------------------------------------------
+    float Plane::intersects(const Frustum& frustum) const noexcept {
+        // Get the corners of the frustum.
+        Vector3 corners[8];
+        frustum.getCorners(corners);
+
+        // Calculate the distances from all of the corners to the plane.
+        // If all of the distances are positive, then the frustum is in the
+        // positive half-space of this plane; if all the distances are negative,
+        // then the frustum is in the negative half-space of this plane; if some of
+        // the distances are positive and some are negative, the frustum intersects.
+        float d = distance(corners[0]);
+        if (d > 0.0f) {
+            if (distance(corners[1]) <= 0.0f || distance(corners[2]) <= 0.0f || distance(corners[3]) <= 0.0f ||
+                distance(corners[4]) <= 0.0f || distance(corners[5]) <= 0.0f || distance(corners[6]) <= 0.0f ||
+                distance(corners[7]) <= 0.0f) {
+                return Plane::kIntersectsIntersecting;
+            }
+
+            return Plane::kIntersectsFront;
+        } else if (d < 0.0f) {
+            if (distance(corners[1]) >= 0.0f || distance(corners[2]) >= 0.0f || distance(corners[3]) >= 0.0f ||
+                distance(corners[4]) >= 0.0f || distance(corners[5]) >= 0.0f || distance(corners[6]) >= 0.0f ||
+                distance(corners[7]) >= 0.0f) {
+                return Plane::kIntersectsIntersecting;
+            }
+
+            return Plane::kIntersectsBack;
+        } else {
+            return Plane::kIntersectsIntersecting;
+        }
+    }
+
+    //----------------------------------------------------------------------------
+    float Plane::intersects(const Plane& plane) const noexcept {
+        // Check if the planes intersect.
+        if ((_normal.x == plane._normal.x && _normal.y == plane._normal.y && _normal.z == plane._normal.z) ||
+            !isParallel(plane)) {
+            return Plane::kIntersectsIntersecting;
+        }
+
+        // Calculate the point where the given plane's normal vector intersects the given plane.
+        Vector3 point(plane._normal.x * -plane._distance, plane._normal.y * -plane._distance,
+                      plane._normal.z * -plane._distance);
+
+        // Calculate whether the given plane is in the positive or negative half-space of this plane
+        // (corresponds directly to the sign of the distance from the point calculated above to this plane).
+        if (distance(point) > 0.0f) {
+            return Plane::kIntersectsFront;
+        } else {
+            return Plane::kIntersectsBack;
+        }
+    }
+
+    //----------------------------------------------------------------------------
+    float Plane::intersects(const Ray& ray) const noexcept {
+        // Calculate the distance from the ray's origin to the plane.
+        float d = distance(ray.getOrigin());
+
+        // If the origin of the ray lies in the plane, then it intersects.
+        if (d == 0.0f) {
+            return Plane::kIntersectsIntersecting;
+        } else {
+            Vector3 rayDirection = ray.getDirection();
+            // If the dot product of this plane's normal and the ray's direction is positive, and
+            // if the distance from this plane to the ray's origin is negative -> intersection, OR
+            // if the dot product of this plane's normal and the ray's direction is negative, and
+            // if the distance from this plane to the ray's origin is positive -> intersection.
+            if (_normal.x * rayDirection.x + _normal.y * rayDirection.y + _normal.z * rayDirection.z > 0.0f) {
+                if (d < 0.0f) {
+                    return Plane::kIntersectsIntersecting;
+                } else {
+                    return Plane::kIntersectsFront;
+                }
+            } else {
+                if (d > 0.0f) {
+                    return Plane::kIntersectsIntersecting;
+                } else {
+                    return Plane::kIntersectsBack;
+                }
+            }
+        }
+    }
+
+    //----------------------------------------------------------------------------
+    bool Plane::isParallel(const Plane& plane) const noexcept {
+        return (_normal.y * plane._normal.z) - (_normal.z * plane._normal.y) == 0.0f &&
+               (_normal.z * plane._normal.x) - (_normal.x * plane._normal.z) == 0.0f &&
+               (_normal.x * plane._normal.y) - (_normal.y * plane._normal.x) == 0.0f;
+    }
+
+    //----------------------------------------------------------------------------
+    void Plane::set(const Vector3& normal, float distance) noexcept {
+        _normal = normal;
+        _distance = distance;
+        normalize();
+    }
+
+    //----------------------------------------------------------------------------
+    void Plane::set(const Plane& plane) noexcept {
+        _normal = plane._normal;
+        _distance = plane._distance;
+    }
+
+    //----------------------------------------------------------------------------
+    void Plane::transform(const Matrix& matrix) noexcept {
+        Matrix inverted;
+        if (matrix.invert(&inverted)) {
+            // Treat the plane as a four-tuple and multiply by the inverse transpose of the matrix to
+            // get the transformed plane. Then we normalize the plane by dividing both the normal and
+            // the distance by the length of the normal.
+            float nx = _normal.x * inverted.m[0] + _normal.y * inverted.m[1] + _normal.z * inverted.m[2] +
+                       _distance * inverted.m[3];
+            float ny = _normal.x * inverted.m[4] + _normal.y * inverted.m[5] + _normal.z * inverted.m[6] +
+                       _distance * inverted.m[7];
+            float nz = _normal.x * inverted.m[8] + _normal.y * inverted.m[9] + _normal.z * inverted.m[10] +
+                       _distance * inverted.m[11];
+            float d = _normal.x * inverted.m[12] + _normal.y * inverted.m[13] + _normal.z * inverted.m[14] +
+                      _distance * inverted.m[15];
+            float divisor = sqrt(nx * nx + ny * ny + nz * nz);
+            assert(divisor);
+            float factor = 1.0f / divisor;
+
+            _normal.x = nx * factor;
+            _normal.y = ny * factor;
+            _normal.z = nz * factor;
+            _distance = d * factor;
+        }
+    }
+
+    //----------------------------------------------------------------------------
+    void Plane::normalize() noexcept {
+        if (_normal.isZero())
+            return;
+
+        // Normalize the plane's normal.
+        float normalizeFactor = 1.0f / sqrt(_normal.x * _normal.x + _normal.y * _normal.y + _normal.z * _normal.z);
+
+        if (normalizeFactor != 1.0f) {
+            _normal.x *= normalizeFactor;
+            _normal.y *= normalizeFactor;
+            _normal.z *= normalizeFactor;
+            _distance *= normalizeFactor;
+        }
+    }
+
+}  // namespace OnePlay::Graphics

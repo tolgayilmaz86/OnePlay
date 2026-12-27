@@ -1,0 +1,3 @@
+// Embeds the OnePlay icon in a Windows executable. Explorer, the taskbar and Task Manager show
+// the first icon in the file, and PlatformWindows.cpp loads it by ID (kAppIconId) for the window.
+1 ICON "icon.ico"

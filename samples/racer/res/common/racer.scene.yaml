@@ -1,0 +1,229 @@
+scene:
+  id: main
+  path: res/common/racer.gpb
+  activeCamera: camera1
+
+  node:
+    - id: carbody
+      url: car_top
+      material: res/common/racer.material.yaml#car
+      collisionObject: res/common/racer.physics.yaml#car
+
+    - id: wheelFrontLeft
+      url: Left_top
+      material: res/common/racer.material.yaml#car
+      collisionObject: res/common/racer.physics.yaml#carWheelFrontLeft
+
+    - id: wheelFrontRight
+      url: Right_top
+      material: res/common/racer.material.yaml#car
+      collisionObject: res/common/racer.physics.yaml#carWheelFrontRight
+
+    - id: wheelBackLeft
+      url: Left_bottom
+      material: res/common/racer.material.yaml#car
+      collisionObject: res/common/racer.physics.yaml#carWheelBackLeft
+
+    - id: wheelBackRight
+      url: Right_bottom
+      material: res/common/racer.material.yaml#car
+      collisionObject: res/common/racer.physics.yaml#carWheelBackRight
+
+    - id: mapplane_1
+      material: res/common/racer.material.yaml#tile1
+      collisionObject: res/common/racer.physics.yaml#static_mesh
+
+    - id: mapplane_2
+      material: res/common/racer.material.yaml#tile2
+      collisionObject: res/common/racer.physics.yaml#static_mesh
+
+    - id: mapplane_3
+      material: res/common/racer.material.yaml#tile3
+      collisionObject: res/common/racer.physics.yaml#static_mesh
+
+    - id: mapplane_4
+      material: res/common/racer.material.yaml#tile4
+      collisionObject: res/common/racer.physics.yaml#static_mesh
+
+    - id: mapplane_5
+      material: res/common/racer.material.yaml#tile5
+      collisionObject: res/common/racer.physics.yaml#static_mesh
+
+    - id: mapplane_6
+      material: res/common/racer.material.yaml#tile6
+      collisionObject: res/common/racer.physics.yaml#static_mesh
+
+    - id: mapplane_7
+      material: res/common/racer.material.yaml#tile7
+      collisionObject: res/common/racer.physics.yaml#static_mesh
+
+    - id: mapplane_8
+      material: res/common/racer.material.yaml#tile8
+      collisionObject: res/common/racer.physics.yaml#static_mesh
+
+    - id: mapplane_9
+      material: res/common/racer.material.yaml#tile9
+      collisionObject: res/common/racer.physics.yaml#static_mesh
+
+    - id: mapplane_10
+      material: res/common/racer.material.yaml#tile10
+      collisionObject: res/common/racer.physics.yaml#static_mesh
+
+    - id: mapplane_11
+      material: res/common/racer.material.yaml#tile11
+      collisionObject: res/common/racer.physics.yaml#static_mesh
+
+    - id: mapplane_12
+      material: res/common/racer.material.yaml#tile12
+      collisionObject: res/common/racer.physics.yaml#static_mesh
+
+    - id: mapplane_13
+      material: res/common/racer.material.yaml#tile13
+      collisionObject: res/common/racer.physics.yaml#static_mesh
+
+    - id: mapplane_14
+      material: res/common/racer.material.yaml#tile14
+      collisionObject: res/common/racer.physics.yaml#static_mesh
+
+    - id: mapplane_15
+      material: res/common/racer.material.yaml#tile15
+      collisionObject: res/common/racer.physics.yaml#static_mesh
+
+    - id: mapplane_16
+      material: res/common/racer.material.yaml#tile16
+      collisionObject: res/common/racer.physics.yaml#static_mesh
+
+    - id: overhang_1
+      material: res/common/racer.material.yaml#tile3
+      collisionObject: res/common/racer.physics.yaml#static_mesh
+
+    - id: overhang_2
+      material: res/common/racer.material.yaml#tile3
+      collisionObject: res/common/racer.physics.yaml#static_mesh
+
+    - id: overhang_3
+      material: res/common/racer.material.yaml#tile11
+      collisionObject: res/common/racer.physics.yaml#static_mesh
+
+    - id: overhang_4
+      material: res/common/racer.material.yaml#tile12
+      collisionObject: res/common/racer.physics.yaml#static_mesh
+
+    - id: track_0
+      material: res/common/racer.material.yaml#track
+      collisionObject: res/common/racer.physics.yaml#roadway
+    - {id: pillar, url: pillar_*, material: "res/common/racer.material.yaml#pillar"}
+
+    - id: rail_1
+      material: res/common/racer.material.yaml#rail
+      collisionObject: res/common/racer.physics.yaml#guard_rail
+      tags: {transparent: ""}
+
+    - id: rail_2
+      material: res/common/racer.material.yaml#rail
+      collisionObject: res/common/racer.physics.yaml#guard_rail
+      tags: {transparent: ""}
+
+    - id: treepine
+      url: treepine_*
+      material: res/common/racer.material.yaml#treepine
+      collisionObject: res/common/racer.physics.yaml#treepine
+      tags: {transparent: ""}
+
+    - id: treelightgreen
+      url: treelightgreen_*
+      material[0]: res/common/racer.material.yaml#treelightgreen
+      material[1]: res/common/racer.material.yaml#trunk
+      collisionObject: res/common/racer.physics.yaml#treelightgreen
+      tags: {transparent: ""}
+
+    - id: treebig
+      url: treebig_*
+      material[0]: res/common/racer.material.yaml#treebig
+      material[1]: res/common/racer.material.yaml#trunk
+      collisionObject: res/common/racer.physics.yaml#treebig
+      tags: {transparent: ""}
+
+    - id: treebrown
+      url: treebrown_*
+      material[1]: res/common/racer.material.yaml#treebrown
+      material[0]: res/common/racer.material.yaml#trunk
+      collisionObject: res/common/racer.physics.yaml#treebrown
+      tags: {transparent: ""}
+
+    - id: treetall
+      url: treetall_*
+      material[0]: res/common/racer.material.yaml#treetall
+      material[1]: res/common/racer.material.yaml#trunk
+      collisionObject: res/common/racer.physics.yaml#treetall
+      tags: {transparent: ""}
+
+    - id: treetallpine
+      url: treetallpine*
+      material: res/common/racer.material.yaml#treetallpine
+      collisionObject: res/common/racer.physics.yaml#treetallpine
+      tags: {transparent: ""}
+
+    - id: treewhitepine
+      url: treewhitepine*
+      material: res/common/racer.material.yaml#treewhitepine
+      collisionObject: res/common/racer.physics.yaml#treepine
+      tags: {transparent: ""}
+
+    - id: treedetailed
+      url: treedetailed*
+      material[0]: res/common/racer.material.yaml#trunk2
+      material[1]: res/common/racer.material.yaml#treedetailed
+      collisionObject: res/common/racer.physics.yaml#static_mesh
+      tags: {transparent: ""}
+
+    - id: shrublightgreen
+      url: shrublightgreen_*
+      material: res/common/racer.material.yaml#shrublightgreen
+      tags: {transparent: ""}
+
+    - id: shrubdark
+      url: shrubdark_*
+      material: res/common/racer.material.yaml#shrubdark
+      tags: {transparent: ""}
+
+    - id: shruborange
+      url: shruborange_*
+      material: res/common/racer.material.yaml#shruborange
+      tags: {transparent: ""}
+
+    - id: shrubyellow
+      url: shrubyellow_*
+      material: res/common/racer.material.yaml#shruborange
+      tags: {transparent: ""}
+
+    - id: grassdrygreen
+      url: grassdrygreen*
+      material: res/common/racer.material.yaml#grassgreen
+      tags: {transparent: ""}
+
+    - id: grassdryred
+      url: grassdryred*
+      material: res/common/racer.material.yaml#grassred
+      tags: {transparent: ""}
+
+    - id: chainfence_0
+      material[0]: res/common/racer.material.yaml#chain
+      material[1]: res/common/racer.material.yaml#wall
+      collisionObject: res/common/racer.physics.yaml#static_mesh
+      tags: {transparent: ""}
+
+    - id: light
+      url: light_*
+      material[0]: res/common/racer.material.yaml#lightpost
+      material[1]: res/common/racer.material.yaml#lightbulb
+
+    - id: water
+      material: res/common/racer.material.yaml#water
+      tags: {transparent: ""}
+
+    - id: mountains_0
+      material: res/common/racer.material.yaml#mountains
+      tags: {transparent: ""}
+    - {id: skydome_0, material: "res/common/racer.material.yaml#skydome"}
+  physics: {gravity: [0.0, -9.8, 0.0]}

@@ -1,0 +1,74 @@
+{
+  // Each sample loads its resources relative to the working directory,
+  // so "cwd" must be the sample's own folder under samples/.
+  // "${command:cmake.buildDirectory}" follows the preset selected in CMake Tools.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Sample: basketmaster",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "${command:cmake.buildDirectory}/bin/sample-basketmaster.exe",
+      "args": [],
+      "cwd": "${workspaceFolder}/samples/basketmaster",
+      "stopAtEntry": false,
+      "console": "internalConsole",
+      "preLaunchTask": "CMake: build sample-basketmaster"
+    },
+    {
+      "name": "Sample: browser",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "${command:cmake.buildDirectory}/bin/sample-browser.exe",
+      "args": [],
+      "cwd": "${workspaceFolder}/samples/browser",
+      "stopAtEntry": false,
+      "console": "internalConsole",
+      "preLaunchTask": "CMake: build sample-browser"
+    },
+    {
+      "name": "Sample: character",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "${command:cmake.buildDirectory}/bin/sample-character.exe",
+      "args": [],
+      "cwd": "${workspaceFolder}/samples/character",
+      "stopAtEntry": false,
+      "console": "internalConsole",
+      "preLaunchTask": "CMake: build sample-character"
+    },
+    {
+      "name": "Sample: racer",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "${command:cmake.buildDirectory}/bin/sample-racer.exe",
+      "args": [],
+      "cwd": "${workspaceFolder}/samples/racer",
+      "stopAtEntry": false,
+      "console": "internalConsole",
+      "preLaunchTask": "CMake: build sample-racer"
+    },
+    {
+      "name": "Sample: spaceship",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "${command:cmake.buildDirectory}/bin/sample-spaceship.exe",
+      "args": [],
+      "cwd": "${workspaceFolder}/samples/spaceship",
+      "stopAtEntry": false,
+      "console": "internalConsole",
+      "preLaunchTask": "CMake: build sample-spaceship"
+    },
+    {
+      "name": "Sample: viewer",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "${command:cmake.buildDirectory}/bin/sample-viewer.exe",
+      "args": [],
+      "cwd": "${workspaceFolder}/samples/viewer",
+      "stopAtEntry": false,
+      "console": "internalConsole",
+      "preLaunchTask": "CMake: build sample-viewer"
+    }
+  ]
+}

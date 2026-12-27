@@ -1,0 +1,14 @@
+form:
+  id: formSelect
+  layout: LAYOUT_VERTICAL
+  alignment: ALIGN_TOP_LEFT
+  width: 220
+  consumeInputEvents: false
+
+  radioButton:
+    - {id: form0, text: Basic Controls, group: formSelection, selected: true}
+    - {id: form1, extends: form0, text: Scrolling, selected: false}
+    - {id: form2, extends: form1, text: Flow Layout}
+    - {id: form3, extends: form1, text: Vertical Layout}
+    - {id: form4, extends: form1, text: Z-Order}
+    - {id: form5, extends: form1, text: Programmatic}

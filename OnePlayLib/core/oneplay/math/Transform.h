@@ -1,0 +1,868 @@
+/**
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+#pragma once
+
+#include <oneplay/Base.h>
+#include <oneplay/core/AnimationTarget.h>
+#include <oneplay/core/Flags.h>
+#include <oneplay/core/Signal.h>
+#include <oneplay/math/Matrix.h>
+#include <oneplay/math/Quaternion.h>
+#include <oneplay/math/Vector3.h>
+
+namespace OnePlay::Graphics {
+    class BoundingBox;
+    class BoundingSphere;
+}  // namespace OnePlay::Graphics
+
+namespace OnePlay::Scenes {
+    class NodeCloneContext;
+}  // namespace OnePlay::Scenes
+
+namespace OnePlay::Math {
+
+    /**
+     * Defines a 3-dimensional transformation.
+     *
+     * When using the scale, rotate, and translate methods, only the
+     * transform's corresponding scale, rotation, or translation
+     * component is updated (it is not as if the scale, rotate, or translate
+     * is applied to the transform's matrix).
+     *
+     * Note: To construct a Transform from a transformation matrix stored as a Matrix,
+     * first decompose the Matrix into its separate translation, scale, and rotation
+     * components using matrix.decompose(Vector3, Quaternion, Vector3) and then pass
+     * those arguments to the appropriate constructor or set methods of Transform.
+     */
+    class Transform : public Core::AnimationTarget {
+    public:
+        /**
+         * Scale animation property. Data=scale
+         */
+        static constexpr int kAnimateScaleUnit = 0;
+
+        /**
+         * Scale animation property. Data=sx,sy,sz
+         */
+        static constexpr int kAnimateScale = 1;
+
+        /**
+         * Scale x animation property. Data=sx
+         */
+        static constexpr int kAnimateScaleX = 2;
+
+        /**
+         * Scale y animation property. Data=sy
+         */
+        static constexpr int kAnimateScaleY = 3;
+
+        /**
+         * Scale z animation property. Data=sz
+         */
+        static constexpr int kAnimateScaleZ = 4;
+
+        /**
+         * Rotation animation property. Data=qx,qy,qz,qw (as quaternion).
+         */
+        static constexpr int kAnimateRotate = 8;
+
+        /**
+         * Translate animation property. Data=tx,ty,tz
+         */
+        static constexpr int kAnimateTranslate = 9;
+
+        /**
+         * Translate x animation property. Data=tx
+         */
+        static constexpr int kAnimateTranslateX = 10;
+
+        /**
+         * Translate y animation property. Data=ty
+         */
+        static constexpr int kAnimateTranslateY = 11;
+
+        /**
+         * Translate z animation property. Data=tz
+         */
+        static constexpr int kAnimateTranslateZ = 12;
+
+        /**
+         * Rotation + Translation animation property (Rigid Body). Data=qx,qy,qz,qw,tx,ty,tz
+         */
+        static constexpr int kAnimateRotateTranslate = 16;
+
+        /**
+         * Scale, Rotation + Translation animation property. Data=sx,sy,sz,qx,qy,qz,qw,tx,ty,tz
+         */
+        static constexpr int kAnimateScaleRotateTranslate = 17;
+
+        /**
+         * Scale + Translation animation property. Data=sx,sy,sz,tx,ty,tz
+         */
+        static constexpr int kAnimateScaleTranslate = 18;
+
+        /**
+         * Scale + Rotation animation property. Data=sx,sy,sz,qx,qy,qz,qw
+         */
+        static constexpr int kAnimateScaleRotate = 19;
+
+        /**
+         * Globally suspends all transform changed events.
+         */
+        static void suspendTransformChanged() noexcept {
+            _suspendTransformChanged++;
+        }
+
+        /**
+         * Globally resumes all transform changed events.
+         */
+        static void resumeTransformChanged() noexcept;
+
+        /**
+         * Gets whether all transform changed events are suspended.
+         *
+         * @return TRUE if transform changed events are suspended; FALSE if transform changed events are
+         * not suspended.
+         */
+        [[nodiscard]] static bool isTransformChangedSuspended() noexcept {
+            return (_suspendTransformChanged > 0);
+        }
+
+        /**
+         * Sent when the transform changes: its own scale, rotation or translation, or for a node,
+         * one of its parents'. Connect to it, and keep the connection for as long as you listen:
+         *
+         *     _nodeMoved = node->onChanged.connect<&Sound::nodeMoved>(*this);  // void nodeMoved(Transform*)
+         */
+        Core::Signal<Transform, Transform*> onChanged;
+
+        /**
+         * Constructs the identity transform.
+         */
+        Transform() noexcept;
+
+        /**
+         * Constructs a new transform from the specified values.
+         *
+         * @param scale The scale vector.
+         * @param rotation The rotation quaternion.
+         * @param translation The translation vector.
+         */
+        Transform(const Vector3& scale, const Quaternion& rotation, const Vector3& translation) noexcept;
+
+        /**
+         * Constructs a new transform from the specified values.
+         *
+         * @param scale The scale vector.
+         * @param rotation The rotation matrix.
+         * @param translation The translation vector.
+         */
+        Transform(const Vector3& scale, const Matrix& rotation, const Vector3& translation) noexcept;
+
+        /**
+         * Constructs a new transform from the given transform.
+         *
+         * @param copy The transform to copy.
+         */
+        Transform(const Transform& copy) noexcept;
+
+        /**
+         * Destructor.
+         */
+        ~Transform() override;
+
+        /**
+         * Gets the matrix corresponding to this transform.
+         *
+         * The matrix returned from this method is mathematically equivalent
+         * to this transform only as long as this transform is not changed
+         * (i.e. by calling set(), setScale(), translate(), rotateX(), etc.).
+         * Once the transform has been changed, the user must call getMatrix()
+         * again to get the updated matrix. Also note that changing the matrix
+         * returned from this method does not change this transform.
+         *
+         * @return The matrix of this transform.
+         */
+        [[nodiscard]] const Matrix& getMatrix() const noexcept;
+
+        /**
+         * Returns the scale for this transform.
+         */
+        const Vector3& getScale() const noexcept {
+            return _scale;
+        }
+
+        /**
+         * Gets the scale factor along the x-axis of this transform.
+         *
+         * @return The scale factor along the x-axis.
+         */
+        float getScaleX() const noexcept {
+            return _scale.x;
+        }
+
+        /**
+         * Gets the scale factor along the y-axis of this transform.
+         *
+         * @return The scale factor along the y-axis.
+         */
+        float getScaleY() const noexcept {
+            return _scale.y;
+        }
+
+        /**
+         * Gets the scale factor along the z-axis of this transform.
+         *
+         * @return The scale factor along the z-axis.
+         */
+        float getScaleZ() const noexcept {
+            return _scale.z;
+        }
+
+        /**
+         * Returns the rotation for this transform.
+         */
+        const Quaternion& getRotation() const noexcept {
+            return _rotation;
+        }
+
+        /**
+         * Gets the rotation component of this transform in the specified matrix.
+         *
+         * @param rotation The matrix to store the rotation in.
+         */
+        [[nodiscard]] Matrix getRotationMatrix() const noexcept;
+
+        /**
+         * Gets the angle of rotation, and stores the axis of rotation
+         * of this transform in the specified Vector3.
+         *
+         * @param axis The vector to store the axis of rotation.
+         *
+         * @return The angle of rotation.
+         */
+        [[nodiscard]] Radians getRotation(Vector3& axis) const noexcept;
+
+        /**
+         * Returns the translation for this transform.
+         */
+        const Vector3& getTranslation() const noexcept {
+            return _translation;
+        }
+
+        /**
+         * Gets the translation factor along the x-axis of this transform.
+         *
+         * @return The translation factor along the x-axis.
+         */
+        float getTranslationX() const noexcept {
+            return _translation.x;
+        }
+
+        /**
+         * Gets the translation factor along the y-axis of this transform.
+         *
+         * @return The translation factor along the y-axis.
+         */
+        float getTranslationY() const noexcept {
+            return _translation.y;
+        }
+
+        /**
+         * Gets the translation factor along the z-axis of this transform.
+         *
+         * @return The translation factor along the z-axis.
+         */
+        float getTranslationZ() const noexcept {
+            return _translation.z;
+        }
+
+        /**
+         * Returns the forward vector for this Transform.
+         */
+        [[nodiscard]] Vector3 getForwardVector() const noexcept;
+
+        /**
+         * Returns the forward vector for this Transform.
+         *
+         * @param dst The vector to store the result in.
+         */
+        void getForwardVector(Vector3* dst) const noexcept;
+
+        /**
+         * Returns the back vector for this transform.
+         */
+        [[nodiscard]] Vector3 getBackVector() const noexcept;
+
+        /**
+         * Returns the back vector for this Transform.
+         *
+         * @param dst The vector to store the result in.
+         */
+        void getBackVector(Vector3* dst) const noexcept;
+
+        /**
+         * Returns the up vector for this Transform.
+         */
+        [[nodiscard]] Vector3 getUpVector() const noexcept;
+
+        /**
+         * Returns the up vector for this Transform.
+         *
+         * @param dst The vector to store the result in.
+         */
+        void getUpVector(Vector3* dst) const noexcept;
+
+        /**
+         * Returns the down vector for this transform.
+         */
+        [[nodiscard]] Vector3 getDownVector() const noexcept;
+
+        /**
+         * Returns the down vector for this Transform.
+         *
+         * @param dst The vector to store the result in.
+         */
+        void getDownVector(Vector3* dst) const noexcept;
+
+        /**
+         * Returns the left vector for this Transform.
+         */
+        [[nodiscard]] Vector3 getLeftVector() const noexcept;
+
+        /**
+         * Returns the left vector for this Transform.
+         *
+         * @param dst The vector to store the result in.
+         */
+        void getLeftVector(Vector3* dst) const noexcept;
+
+        /**
+         * Returns the right vector for this transform.
+         */
+        [[nodiscard]] Vector3 getRightVector() const noexcept;
+
+        /**
+         * Returns the right vector for this Transform.
+         *
+         * @param dst The vector to store the result in.
+         */
+        void getRightVector(Vector3* dst) const noexcept;
+
+        /**
+         * Rotates this transform's rotation component by the given rotation.
+         *
+         * @param qx The quaternion x value.
+         * @param qy The quaternion y value.
+         * @param qz The quaternion z value.
+         * @param qw The quaternion w value.
+         */
+        void rotate(float qx, float qy, float qz, float qw) noexcept;
+
+        /**
+         * Rotates this transform's rotation component by the given rotation.
+         *
+         * @param rotation The rotation to rotate by (as a quaternion).
+         */
+        void rotate(const Quaternion& rotation) noexcept;
+
+        /**
+         * Rotates this transform's rotation component by the given rotation
+         * (defined as an axis angle rotation).
+         *
+         * @param axis The axis to rotate about.
+         * @param angle The angle to rotate by, e.g. 90_deg.
+         */
+        void rotate(const Vector3& axis, Radians angle) noexcept;
+
+        /**
+         * Rotates this transform's rotation component by the given rotation.
+         *
+         * @param rotation The rotation to rotate by (as a matrix).
+         */
+        void rotate(const Matrix& rotation) noexcept;
+
+        /**
+         * Rotates this transform's rotation component by the given angle
+         * about the x-axis.
+         *
+         * @param angle The angle to rotate by about the x-axis, e.g. 90_deg.
+         */
+        void rotateX(Radians angle) noexcept;
+
+        /**
+         * Rotates this transform's rotation component by the given angle
+         * about the y-axis.
+         *
+         * @param angle The angle to rotate by about the y-axis, e.g. 90_deg.
+         */
+        void rotateY(Radians angle) noexcept;
+
+        /**
+         * Rotates this transform's rotation component by the given angle
+         * about the z-axis.
+         *
+         * @param angle The angle to rotate by about the z-axis, e.g. 90_deg.
+         */
+        void rotateZ(Radians angle) noexcept;
+
+        /**
+         * Scales this transform's scale component by the given factor along all axes.
+         *
+         * @param scale The factor to scale by along all axis.
+         */
+        void scale(float scale) noexcept;
+
+        /**
+         * Scales this transform's scale component by the given factors along each axis.
+         *
+         * @param sx The factor to scale by in the x direction.
+         * @param sy The factor to scale by in the y direction.
+         * @param sz The factor to scale by in the z direction.
+         */
+        void scale(float sx, float sy, float sz) noexcept;
+
+        /**
+         * Scales this transform's scale component by the given scale vector.
+         *
+         * @param scale The vector to scale by.
+         */
+        void scale(const Vector3& scale) noexcept;
+
+        /**
+         * Scales this transform's scale component by the given scale
+         * factor along the x axis.
+         *
+         * @param sx The scale factor along the x axis.
+         */
+        void scaleX(float sx) noexcept;
+
+        /**
+         * Scales this transform's scale component by the given scale
+         * factor along the y axis.
+         *
+         * @param sy The scale factor along the y axis.
+         */
+        void scaleY(float sy) noexcept;
+
+        /**
+         * Scales this transform's scale component by the given scale
+         * factor along the z axis.
+         *
+         * @param sz The scale factor along the z axis.
+         */
+        void scaleZ(float sz) noexcept;
+
+        /**
+         * Sets the transform to the specified values.
+         *
+         * @param scale The scale vector.
+         * @param rotation The rotation quaternion.
+         * @param translation The translation vector.
+         */
+        void set(const Vector3& scale, const Quaternion& rotation, const Vector3& translation) noexcept;
+
+        /**
+         * Sets the transform to the specified values.
+         *
+         * @param scale The scale vector.
+         * @param rotation The rotation matrix.
+         * @param translation The translation vector.
+         */
+        void set(const Vector3& scale, const Matrix& rotation, const Vector3& translation) noexcept;
+
+        /**
+         * Sets the transform to the specified values.
+         *
+         * @param scale The scale vector.
+         * @param axis The axis of rotation.
+         * @param angle The angle of rotation, e.g. 90_deg.
+         * @param translation The translation vector.
+         */
+        void set(const Vector3& scale, const Vector3& axis, Radians angle, const Vector3& translation) noexcept;
+
+        /**
+         * Sets this transform to the specified transform.
+         *
+         * @param transform The transform to set this transform to.
+         */
+        void set(const Transform& transform) noexcept;
+
+        /**
+         * Sets this transform to the identity transform.
+         */
+        void setIdentity() noexcept;
+
+        /**
+         * Sets the scale factor along all axes for this transform
+         * to the specified value.
+         *
+         * @param scale The scale factor along all axes.
+         */
+        void setScale(float scale) noexcept;
+
+        /**
+         * Sets the scale component of this transform to the
+         * specified values.
+         *
+         * @param sx The scale factor along the x axis.
+         * @param sy The scale factor along the y axis.
+         * @param sz The scale factor along the z axis.
+         */
+        void setScale(float sx, float sy, float sz) noexcept;
+
+        /**
+         * Sets the scale component of this transform to the
+         * specified scale vector.
+         *
+         * @param scale The scale vector.
+         */
+        void setScale(const Vector3& scale) noexcept;
+
+        /**
+         * Sets the scale factor along the x-axis for this transform
+         * to the specified value.
+         *
+         * @param sx The scale factor along the x-axis.
+         */
+        void setScaleX(float sx) noexcept;
+
+        /**
+         * Sets the scale factor along the y-axis for this transform
+         * to the specified value.
+         *
+         * @param sy The scale factor along the y-axis.
+         */
+        void setScaleY(float sy) noexcept;
+
+        /**
+         * Sets the scale factor along the z-axis for this transform
+         * to the specified value.
+         *
+         * @param sz The scale factor along the z-axis.
+         */
+        void setScaleZ(float sz) noexcept;
+
+        /**
+         * Sets the rotation component for this transform to the
+         * specified values.
+         *
+         * @param qx The quaternion x value.
+         * @param qy The quaternion y value.
+         * @param qz The quaternion z value.
+         * @param qw The quaternion w value.
+         */
+        void setRotation(float qx, float qy, float qz, float qw) noexcept;
+
+        /**
+         * Sets the rotation component for this transform to the
+         * specified values.
+         *
+         * @param rotation The rotation as a quaternion.
+         */
+        void setRotation(const Quaternion& rotation) noexcept;
+
+        /**
+         * Sets the rotation component for this transform to the
+         * specified values.
+         *
+         * @param rotation The rotation as a matrix.
+         */
+        void setRotation(const Matrix& rotation) noexcept;
+
+        /**
+         * Sets the rotation component for this transform to the rotation from the specified axis and angle.
+         *
+         * @param axis The axis of rotation.
+         * @param angle The angle of rotation, e.g. 90_deg.
+         */
+        void setRotation(const Vector3& axis, Radians angle) noexcept;
+
+        /**
+         * Sets the translation component for this transform to the
+         * specified translation vector.
+         *
+         * @param translation The translation vector.
+         */
+        void setTranslation(const Vector3& translation) noexcept;
+
+        /**
+         * Sets the translation component for this transform
+         * to the specified values.
+         *
+         * @param tx The translation amount in the x direction.
+         * @param ty The translation amount in the y direction.
+         * @param tz The translation amount in the z direction.
+         */
+        void setTranslation(float tx, float ty, float tz) noexcept;
+
+        /**
+         * Sets the translation factor along the x-axis for this
+         * transform to the specified value.
+         *
+         * @param tx The translation factor along the x-axis.
+         */
+        void setTranslationX(float tx) noexcept;
+
+        /**
+         * Sets the translation factor along the y-axis for this
+         * transform to the specified value.
+         *
+         * @param ty The translation factor along the y-axis.
+         */
+        void setTranslationY(float ty) noexcept;
+
+        /**
+         * Sets the translation factor along the z-axis for this
+         * transform to the specified value.
+         *
+         * @param tz The translation factor along the z-axis.
+         */
+        void setTranslationZ(float tz) noexcept;
+
+        /**
+         * Translates this transform's translation component by the
+         * given values along each axis.
+         *
+         * @param tx The amount to translate along the x axis.
+         * @param ty The amount to translate along the y axis.
+         * @param tz The amount to translate along the z axis.
+         */
+        void translate(float tx, float ty, float tz) noexcept;
+
+        /**
+         * Translates this transform's translation component by the
+         * given translation vector.
+         *
+         * @param translation The amount to translate.
+         */
+        void translate(const Vector3& translation) noexcept;
+
+        /**
+         * Translates this transform's translation component by the
+         * given value along the x axis.
+         *
+         * @param tx The amount to translate along the x axis.
+         */
+        void translateX(float tx) noexcept;
+
+        /**
+         * Translates this transform's translation component by the
+         * given value along the y axis.
+         *
+         * @param ty The amount to translate along the y axis.
+         */
+        void translateY(float ty) noexcept;
+
+        /**
+         * Translates this transform's translation component by the
+         * given value along the z axis.
+         *
+         * @param tz The amount to translate along the z axis.
+         */
+        void translateZ(float tz) noexcept;
+
+        /**
+         * Translates the camera left by the specified amount in the x-axis.
+         *
+         * @param amount The amount to translate.
+         */
+        void translateLeft(float amount) noexcept;
+
+        /**
+         * Translates the camera up by the specified amount in the y-axis.
+         *
+         * @param amount The amount to translate.
+         */
+        void translateUp(float amount) noexcept;
+
+        /**
+         * Translates the camera forward by the specified amount in the z-axis.
+         *
+         * @param amount The amount to translate.
+         */
+        void translateForward(float amount) noexcept;
+
+        /**
+         * Translates the camera towards the given target using a smoothing function.
+         * The given response time determines the amount of smoothing (lag). A longer
+         * response time yields a smoother result and more lag. To force the camera to
+         * follow the target closely, provide a response time that is very small relative
+         * to the given elapsed time.
+         *
+         * @param target target value.
+         * @param elapsedTime elapsed time between calls.
+         * @param responseTime response time (in the same units as elapsedTime).
+         */
+        void translateSmooth(const Vector3& target, float elapsedTime, float responseTime) noexcept;
+
+        /**
+         * Transforms the specified point and stores the
+         * result in the original point.
+         *
+         * @param point The point to transform.
+         */
+        void transformPoint(Vector3* point) noexcept;
+
+        /**
+         * Transforms the specified point and stores the
+         * result in the specified destination point.
+         *
+         * @param point The point to transform.
+         * @param dst The point to store the result in.
+         */
+        void transformPoint(const Vector3& point, Vector3* dst) noexcept;
+
+        /**
+         * Transforms the specified vector and stores the
+         * result in the original vector.
+         *
+         * @param vector The vector to transform.
+         */
+        void transformVector(Vector3* vector) noexcept;
+
+        /**
+         * Transforms the specified vector and stores the result
+         * in the original vector.
+         *
+         * @param transformVector The vector to transform.
+         * @param dst The vector to store the result in.
+         */
+        void transformVector(const Vector3& transformVector, Vector3* dst) noexcept;
+
+        /**
+         * Transforms the specified vector and stores the result
+         * in the specified destination vector.
+         *
+         * @param x The x factor to transform.
+         * @param y The y factor to transform.
+         * @param z The z factor to transform.
+         * @param w The w factor to transform.
+         * @param dst The vector to store the result in.
+         */
+        void transformVector(float x, float y, float z, float w, Vector3* dst) noexcept;
+
+        /**
+         * Returns whether or not this Transform object is static.
+         *
+         * A static transform object cannot be transformed. This may be the case for special
+         * types of Transform objects, such as Nodes that have a static rigid body attached to them.
+         *
+         * @return True if this Transform is static, false otherwise.
+         */
+        [[nodiscard]] virtual bool isStatic() const noexcept {
+            return false;
+        }
+
+        /**
+         * @see AnimationTarget::getAnimationPropertyComponentCount
+         */
+        [[nodiscard]] unsigned int getAnimationPropertyComponentCount(int propertyId) const noexcept override;
+
+        /**
+         * @see AnimationTarget::getAnimationProperty
+         */
+        void getAnimationPropertyValue(int propertyId, Core::AnimationValue& value) noexcept override;
+
+        /**
+         * @see AnimationTarget::setAnimationProperty
+         */
+        void setAnimationPropertyValue(int propertyId, Core::AnimationValue& value,
+                                       float blendWeight = 1.0f) noexcept override;
+
+    protected:
+        /**
+         * Defines the matrix dirty bits for marking the translation, scale and rotation
+         * components of the Transform.
+         */
+        enum class MatrixDirtyBits : std::uint8_t {
+            DIRTY_TRANSLATION = 0x01,
+            DIRTY_SCALE = 0x02,
+            DIRTY_ROTATION = 0x04,
+            DIRTY_NOTIFY = 0x08
+        };
+        using enum MatrixDirtyBits;
+
+        /** A set of matrix dirty bits. */
+        using MatrixDirtyFlags = Core::Flags<MatrixDirtyBits>;
+
+        [[nodiscard]] friend constexpr MatrixDirtyFlags operator|(MatrixDirtyBits a, MatrixDirtyBits b) noexcept {
+            return MatrixDirtyFlags(a) | b;
+        }
+
+        /**
+         * Marks this transform as dirty and fires transformChanged().
+         */
+        void dirty(MatrixDirtyFlags matrixDirtyBits) noexcept;
+
+        /**
+         * Determines if the specified matrix dirty bit is set.
+         *
+         * @param matrixDirtyBits the matrix dirty bit to check for dirtiness.
+         * @return TRUE if the specified matrix dirty bit is set; FALSE if the specified matrix dirty bit is unset.
+         */
+        [[nodiscard]] bool isDirty(MatrixDirtyFlags matrixDirtyBits) const noexcept;
+
+        /**
+         * Adds the specified transform to the list of transforms waiting to be notified of a change.
+         * Sets the DIRTY_NOTIFY bit on the transform.
+         */
+        static void suspendTransformChange(Transform* transform) noexcept;
+
+        /**
+         * Called when the transform changes.
+         */
+        virtual void transformChanged() noexcept;
+
+        /**
+         * Copies from data from this node into transform for the purpose of cloning.
+         *
+         * @param transform The transform to copy into.
+         * @param context The clone context.
+         */
+        void cloneInto(Transform* transform, Scenes::NodeCloneContext& context) const noexcept;
+
+        /**
+         * The scale component of the Transform.
+         */
+        Vector3 _scale;
+
+        /**
+         * The rotation component of the Transform.
+         */
+        Quaternion _rotation;
+
+        /**
+         * The translation component of the Transform.
+         */
+        Vector3 _translation;
+
+        /**
+         * The Matrix representation of the Transform.
+         */
+        mutable Matrix _matrix;
+
+        /**
+         * Matrix dirty bits flag.
+         */
+        mutable MatrixDirtyFlags _matrixDirtyBits;
+
+    private:
+        void applyAnimationValueRotation(Core::AnimationValue& value, unsigned int index, float blendWeight) noexcept;
+
+        static int _suspendTransformChanged;
+        static std::vector<Transform*> _transformsChanged;
+    };
+
+}  // namespace OnePlay::Math

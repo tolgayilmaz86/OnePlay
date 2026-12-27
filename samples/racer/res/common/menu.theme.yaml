@@ -1,0 +1,77 @@
+theme:
+  id: menuTheme
+  texture: res/common/menu.png
+
+  imageList:
+    - id: normalImages
+      color: "#848482ff"
+      image:
+        - {id: unchecked, region: [78, 1, 46, 46]}
+        - {id: checked, region: [78, 46, 46, 46]}
+        - {id: unselected, region: [127, 1, 46, 46]}
+        - {id: selected, region: [127, 46, 46, 46]}
+        - {id: minCap, region: [3, 99, 8, 24]}
+        - {id: maxCap, region: [3, 99, 8, 24]}
+        - {id: marker, region: [16, 113, 18, 18]}
+        - {id: track, region: [39, 119, 32, 6]}
+        - {id: textCaret, region: [5, 149, 11, 25], color: "#C3D9BFff"}
+        - {id: scrollBarTopCap, region: [0, 99, 19, 5]}
+        - {id: verticalScrollBar, region: [0, 104, 19, 19]}
+        - {id: scrollBarBottomCap, region: [0, 138, 19, 5]}
+
+    - id: activeImages
+      extends: normalImages
+      color: "#91A3B0ff"
+      image:
+        - {id: unchecked, region: [78, 91, 46, 46]}
+        - {id: checked, region: [78, 91, 46, 46]}
+        - {id: unselected, region: [127, 91, 46, 46]}
+        - {id: selected, region: [127, 91, 46, 46]}
+
+  skin:
+    - id: mainNormal
+      border: {left: 10, right: 10, top: 10, bottom: 10}
+      region: [1, 1, 74, 74]
+      color: "#848482ff"
+    - {id: mainActive, extends: mainNormal, color: "#91A3B0ff"}
+
+  style:
+    - id: basic
+      stateNormal:
+        skin: mainNormal
+        imageList: normalImages
+        font: res/ui/arial.gpb
+        textColor: "#ffffffff"
+        fontSize: 18
+        textAlignment: ALIGN_VCENTER_HCENTER
+      stateActive: {imageList: activeImages}
+
+    - id: buttonStyle
+      extends: basic
+      padding: {top: -10, bottom: -10}
+      stateNormal: {font: res/ui/arial.gpb, fontSize: 20}
+      stateFocus: {textColor: "#ff0000ff"}
+      stateActive: {skin: mainActive}
+
+    - id: noBorder
+      stateNormal:
+        imageList: normalImages
+        font: res/ui/arial.gpb
+        textColor: "#ffffffff"
+        fontSize: 14
+        textAlignment: ALIGN_VCENTER_HCENTER
+      stateFocus: {textColor: "#ff0000ff"}
+      stateActive: {imageList: activeImages, textAlignment: ALIGN_VCENTER_HCENTER}
+
+    - id: iconNoBorder
+      extends: noBorder
+      stateNormal: {font: res/ui/arial.gpb, fontSize: 20, textAlignment: ALIGN_VCENTER_LEFT}
+      stateActive: {font: res/ui/arial.gpb, fontSize: 20, textAlignment: ALIGN_VCENTER_LEFT}
+
+    - id: title
+      stateNormal:
+        textColor: "#ffffffff"
+        font: res/ui/arial.gpb
+        fontSize: 26
+        textAlignment: ALIGN_TOP_HCENTER
+      stateActive: {textColor: "#C3D9BFff"}

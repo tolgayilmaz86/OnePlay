@@ -1,0 +1,459 @@
+/**
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+#pragma once
+
+#include <oneplay/Base.h>
+#include <oneplay/core/Factory.h>
+#include <oneplay/graphics/Effect.h>
+#include <oneplay/graphics/Mesh.h>
+#include <oneplay/graphics/MeshBatch.h>
+#include <oneplay/graphics/Rectangle.h>
+#include <oneplay/math/Matrix.h>
+#include <oneplay/renderer/RenderState.h>
+#include <oneplay/renderer/Texture.h>
+
+namespace OnePlay::Scenes {
+    class Bundle;
+}  // namespace OnePlay::Scenes
+
+namespace OnePlay::UI {
+    class Font;
+    class Text;
+}  // namespace OnePlay::UI
+
+namespace OnePlay::Graphics {
+
+    /**
+     * Defines a class for drawing groups of sprites.
+     *
+     * This class provides efficient rendering and sorting of two-dimensional
+     * sprites. Only a single texture and effect can be used with a SpriteBatch.
+     * This limitation promotes efficient batching by using texture atlases and
+     * implicit sorting to minimize state changes. Therefore, it is highly
+     * recommended to combine multiple small textures into larger texture atlases
+     * where possible when drawing sprites.
+     */
+    class SpriteBatch {
+        friend class Scenes::Bundle;
+        friend class UI::Font;
+        friend class UI::Text;
+
+    public:
+        /**
+         * Creates a new SpriteBatch for drawing sprites with the given texture.
+         *
+         * If the effect parameter is nullptr, a default effect is used which
+         * applies an orthographic projection for the currently bound viewport.
+         * A custom projection matrix can be used with the default effect by passing
+         * a new projection matrix into the SpriteBatch via the setProjectionMatrix
+         * method.
+         *
+         * If a custom effect is specified, it must meet the following requirements:
+         * <ol>
+         * <li>The vertex shader inputs must include a vec3 position, a vec2 tex coord
+         * and a vec4 color.
+         * <li>The names of the the vertex shader inputs must match the names defined
+         * by the VERTEX_ATTRIBUTE_XXX constants.
+         * <li>The fragment shader must define at least a single sampler/texture uniform.
+         * </ol>
+         *
+         * @param texturePath The path of the texture for this sprite batch.
+         * @param effect An optional effect to use with the SpriteBatch.
+         * @param initialCapacity An optional initial capacity of the batch (number of sprites).
+         *
+         * @return A new SpriteBatch for drawing sprites using the given texture.
+         */
+        [[nodiscard]] static std::unique_ptr<SpriteBatch> create(const std::string& texturePath,
+                                                                 Effect* effect = nullptr,
+                                                                 unsigned int initialCapacity = 0) noexcept;
+
+        /**
+         * Creates a new SpriteBatch for drawing sprites with the given texture.
+         *
+         * If the effect parameter is nullptr, a default effect is used which
+         * applies an orthographic projection for the currently bound viewport.
+         * A custom projection matrix can be used with the default effect by passing
+         * a new projection matrix into the SpriteBatch via the setProjectionMatrix
+         * method.
+         *
+         * If a custom effect is specified, it must meet the following requirements:
+         * <ol>
+         * <li>The vertex shader inputs must include a vec3 position, a vec2 tex coord
+         * and a vec4 color.
+         * <li>The names of the the vertex shader inputs must match the names defined
+         * by the VERTEX_ATTRIBUTE_XXX constants.
+         * <li>The fragment shader must define at least a single sampler/texture uniform.
+         * </ol>
+         *
+         * @param texture The texture for this sprite batch.
+         * @param effect An optional effect to use with the SpriteBatch.
+         * @param initialCapacity An optional initial capacity of the batch (number of sprites).
+         *
+         * @return A new SpriteBatch for drawing sprites using the given texture.
+         */
+        [[nodiscard]] static std::unique_ptr<SpriteBatch> create(const Renderer::TexturePtr& texture,
+                                                                 Effect* effect = nullptr,
+                                                                 unsigned int initialCapacity = 0) noexcept;
+
+        /**
+         * Constructor.
+         *
+         * @param key Only SpriteBatch's own factories can make it.
+         */
+        explicit SpriteBatch(Core::FactoryKey<SpriteBatch> /*key*/) noexcept {}
+
+        /**
+         * Destructor.
+         */
+        virtual ~SpriteBatch() = default;
+
+        /**
+         * Starts drawing sprites.
+         *
+         * This method must be called before drawing any sprites and it must eventually be
+         * followed by a call to finish().
+         */
+        void start() noexcept;
+
+        /**
+         * Determines if the sprite batch has been started but not yet finished.
+         *
+         * @return True if the batch has been started and not finished.
+         */
+        [[nodiscard]] bool isStarted() const noexcept {
+            return _batch->isStarted();
+        }
+
+        /**
+         * Draws a single sprite.
+         *
+         * @param dst The destination rectangle.
+         * @param src The source rectangle.
+         * @param color The color to tint the sprite. Use white for no tint.
+         */
+        void draw(const Rectangle& dst, const Rectangle& src,
+                  const Math::Vector4& color = Math::Vector4::one()) noexcept;
+
+        /**
+         * Draws a single sprite.
+         *
+         * @param dst The destination position.
+         * @param src The source rectangle.
+         * @param scale The X and Y scale.
+         * @param color The color to tint the sprite. Use white for no tint.
+         */
+        void draw(const Math::Vector3& dst, const Rectangle& src, const Math::Vector2& scale,
+                  const Math::Vector4& color = Math::Vector4::one()) noexcept;
+
+        /**
+         * Draws a single sprite, rotated around rotationPoint by rotationAngle.
+         *
+         * @param dst The destination position.
+         * @param src The source rectangle.
+         * @param scale The X and Y scale.
+         * @param color The color to tint the sprite. Use white for no tint.
+         * @param rotationPoint The point to rotate around, relative to dst's x and y values.
+         *                      (e.g. Use Vector2(0.5f, 0.5f) to rotate around the quad's center.)
+         * @param rotationAngle The rotation angle.
+         */
+        void draw(const Math::Vector3& dst, const Rectangle& src, const Math::Vector2& scale,
+                  const Math::Vector4& color, const Math::Vector2& rotationPoint, Math::Radians rotationAngle) noexcept;
+
+        /**
+         * Draws a single sprite, rotated around rotationPoint by rotationAngle.
+         *
+         * @param dst The destination position.
+         * @param width The source width.
+         * @param height The source height.
+         * @param u1 Texture coordinate.
+         * @param v1 Texture coordinate.
+         * @param u2 Texture coordinate.
+         * @param v2 Texture coordinate.
+         * @param color The color to tint the sprite. Use white for no tint.
+         * @param rotationPoint The point to rotate around, relative to dst's x and y values.
+         *                      (e.g. Use Vector2(0.5f, 0.5f) to rotate around the quad's center.)
+         * @param rotationAngle The rotation angle.
+         * @param positionIsCenter Specified whether the given destination is to be the center of the
+         * sprite or not (if not, it is treated as the bottom-left).
+         */
+        void draw(const Math::Vector3& dst, float width, float height, float u1, float v1, float u2, float v2,
+                  const Math::Vector4& color, const Math::Vector2& rotationPoint, Math::Radians rotationAngle,
+                  bool positionIsCenter = false) noexcept;
+
+        /**
+         * Draws a single sprite, rotated around rotationPoint by rotationAngle.
+         *
+         * @param x The destination x position.
+         * @param y The destination y position.
+         * @param z The destination z position.
+         * @param width The source width.
+         * @param height The source height.
+         * @param u1 Texture coordinate.
+         * @param v1 Texture coordinate.
+         * @param u2 Texture coordinate.
+         * @param v2 Texture coordinate.
+         * @param color The color to tint the sprite. Use white for no tint.
+         * @param rotationPoint The point to rotate around, relative to dst's x and y values.
+         *                      (e.g. Use Vector2(0.5f, 0.5f) to rotate around the quad's center.)
+         * @param rotationAngle The rotation angle.
+         * @param positionIsCenter Specified whether the given destination is to be the center of the
+         * sprite or not (if not, it is treated as the bottom-left).
+         */
+        void draw(float x, float y, float z, float width, float height, float u1, float v1, float u2, float v2,
+                  const Math::Vector4& color, const Math::Vector2& rotationPoint, Math::Radians rotationAngle,
+                  bool positionIsCenter = false) noexcept;
+
+        /**
+         * Draws a single sprite, rotated about the implied up vector.
+         *
+         * @param position The destination position.
+         * @param right The right vector of the sprite quad (should be normalized).
+         * @param forward The forward vector of the sprite quad (should be normalized).
+         * @param width The width of the sprite.
+         * @param height The height of the sprite.
+         * @param u1 Texture coordinate.
+         * @param v1 Texture coordinate.
+         * @param u2 Texture coordinate.
+         * @param v2 Texture coordinate.
+         * @param color The color to tint the sprite. Use white for no tint.
+         * @param rotationPoint The point to rotate around, relative to dst's x and y values.
+         *                      (e.g. Use Vector2(0.5f, 0.5f) to rotate around the quad's center.)
+         * @param rotationAngle The rotation angle.
+         */
+        void draw(const Math::Vector3& position, const Math::Vector3& right, const Math::Vector3& forward, float width,
+                  float height, float u1, float v1, float u2, float v2, const Math::Vector4& color,
+                  const Math::Vector2& rotationPoint, Math::Radians rotationAngle) noexcept;
+
+        /**
+         * Draws a single sprite.
+         *
+         * @param x The x coordinate.
+         * @param y The y coordinate.
+         * @param width The sprite width.
+         * @param height The sprite height
+         * @param u1 Texture coordinate.
+         * @param v1 Texture coordinate.
+         * @param u2 Texture coordinate.
+         * @param v2 Texture coordinate.
+         * @param color The color to tint the sprite. Use white for no tint.
+         */
+        void draw(float x, float y, float width, float height, float u1, float v1, float u2, float v2,
+                  const Math::Vector4& color) noexcept;
+
+        /**
+         * Draws a single sprite, clipped within a rectangle.
+         *
+         * @param x The x coordinate.
+         * @param y The y coordinate.
+         * @param width The sprite width.
+         * @param height The sprite height
+         * @param u1 Texture coordinate.
+         * @param v1 Texture coordinate.
+         * @param u2 Texture coordinate.
+         * @param v2 Texture coordinate.
+         * @param color The color to tint the sprite. Use white for no tint.
+         * @param clip The clip rectangle.
+         */
+        void draw(float x, float y, float width, float height, float u1, float v1, float u2, float v2,
+                  const Math::Vector4& color, const Rectangle& clip) noexcept;
+
+        /**
+         * Draws a single sprite, clipped within a rectangle.
+         *
+         * @param x The x coordinate.
+         * @param y The y coordinate.
+         * @param z The z coordinate.
+         * @param width The sprite width.
+         * @param height The sprite height
+         * @param u1 Texture coordinate.
+         * @param v1 Texture coordinate.
+         * @param u2 Texture coordinate.
+         * @param v2 Texture coordinate.
+         * @param color The color to tint the sprite. Use white for no tint.
+         * @param clip The clip rectangle.
+         */
+        void draw(float x, float y, float z, float width, float height, float u1, float v1, float u2, float v2,
+                  const Math::Vector4& color, const Rectangle& clip) noexcept;
+
+        /**
+         * Draws a single sprite.
+         *
+         * @param x The x coordinate.
+         * @param y The y coordinate.
+         * @param z The z coordinate.
+         * @param width The sprite width.
+         * @param height The sprite height
+         * @param u1 Texture coordinate.
+         * @param v1 Texture coordinate.
+         * @param u2 Texture coordinate.
+         * @param v2 Texture coordinate.
+         * @param color The color to tint the sprite. Use white for no tint.
+         * @param positionIsCenter Specified whether the given destination is to be the center of the
+         * sprite or not (if not, it is treated as the bottom-left).
+         */
+        void draw(float x, float y, float z, float width, float height, float u1, float v1, float u2, float v2,
+                  const Math::Vector4& color, bool positionIsCenter = false) noexcept;
+
+        /**
+         * Sprite vertex structure used for batching.
+         */
+        struct SpriteVertex {
+            /** Vertex position x */
+            float x;
+            /** Vertex position y */
+            float y;
+            /** Vertex position z */
+            float z;
+            /** Vertex texture u */
+            float u;
+            /** Vertex texture v */
+            float v;
+            /** Vertex color red component */
+            float r;
+            /** Vertex color green component */
+            float g;
+            /** Vertex color blue component */
+            float b;
+            /** Vertex color alpha component */
+            float a;
+        };
+
+        /**
+         * Draws an array of vertices.
+         *
+         * This is for more advanced usage.
+         *
+         * @param vertices The vertices to draw.
+         * @param indices The vertex indices.
+         */
+        void draw(std::span<const SpriteVertex> vertices, std::span<const unsigned short> indices) noexcept;
+
+        /**
+         * Finishes sprite drawing.
+         *
+         * This method flushes the batch and commits rendering of all sprites that were
+         * drawn since the last call to start().
+         */
+        void finish() noexcept;
+
+        /**
+         * Gets the texture sampler.
+         *
+         * This return texture sampler is used when sampling the texture in the
+         * effect. This can be modified for controlling sampler setting such as
+         * filtering modes.
+         */
+        Renderer::Texture::Sampler* getSampler() const noexcept {
+            return _sampler.get();
+        }
+
+        /**
+         * Gets the StateBlock for the SpriteBatch.
+         *
+         * The returned state block controls the renderer state used when drawing items
+         * with this sprite batch. Modification can be made to the returned state block
+         * to change how primitives are rendered.
+         *
+         * @return The StateBlock for this SpriteBatch.
+         */
+        [[nodiscard]] Renderer::RenderState::StateBlock* getStateBlock() const noexcept;
+
+        /**
+         * Gets the material used by this batch.
+         *
+         * @return The material.
+         */
+        [[nodiscard]] Renderer::Material* getMaterial() const noexcept {
+            return _batch->getMaterial();
+        };
+
+        /**
+         * Sets a custom projection matrix to use with the sprite batch.
+         *
+         * When the default effect is used with a SpriteBatch (i.e. when
+         * nullptr is passed into the 'effect' parameter of SpriteBatch::create),
+         * this method sets a custom projection matrix to be used instead
+         * of the default orthographic projection.
+         *
+         * @param matrix The new projection matrix to be used with the default effect.
+         */
+        void setProjectionMatrix(const Math::Matrix& matrix) noexcept {
+            _projectionMatrix = matrix;
+        }
+
+        /**
+         * Gets the projection matrix for the SpriteBatch.
+         *
+         * @return The projection matrix.
+         */
+        const Math::Matrix& getProjectionMatrix() const noexcept {
+            return _projectionMatrix;
+        }
+
+    private:
+        /**
+         * Copy constructor.
+         *
+         * @param copy The SpriteBatch to copy.
+         */
+        SpriteBatch(const SpriteBatch& copy) noexcept;
+
+        /**
+         * Adds a single sprite to a SpriteVertex array.
+         *
+         * @param x The x coordinate.
+         * @param y The y coordinate.
+         * @param width The sprite width.
+         * @param height The sprite height
+         * @param u1 Texture coordinate.
+         * @param v1 Texture coordinate.
+         * @param u2 Texture coordinate.
+         * @param v2 Texture coordinate.
+         * @param color The color to tint the sprite. Use white for no tint.
+         * @param vertices The vertices to draw.
+         */
+        void addSprite(float x, float y, float width, float height, float u1, float v1, float u2, float v2,
+                       const Math::Vector4& color, SpriteBatch::SpriteVertex* vertices) noexcept;
+
+        /**
+         * Adds a single sprite to a SpriteVertex array, clipped within a rectangle.
+         *
+         * @param x The x coordinate.
+         * @param y The y coordinate.
+         * @param width The sprite width.
+         * @param height The sprite height
+         * @param u1 Texture coordinate.
+         * @param v1 Texture coordinate.
+         * @param u2 Texture coordinate.
+         * @param v2 Texture coordinate.
+         * @param color The color to tint the sprite. Use white for no tint.
+         * @param clip The clip rectangle.
+         * @param vertices The vertices to draw.
+         */
+        void addSprite(float x, float y, float width, float height, float u1, float v1, float u2, float v2,
+                       const Math::Vector4& color, const Rectangle& clip, SpriteBatch::SpriteVertex* vertices) noexcept;
+
+        [[nodiscard]] bool clipSprite(const Rectangle& clip, float& x, float& y, float& width, float& height, float& u1,
+                                      float& v1, float& u2, float& v2) noexcept;
+
+    private:
+        std::unique_ptr<MeshBatch> _batch;
+        Renderer::SamplerPtr _sampler;
+        bool _customEffect{false};
+        float _textureWidthRatio{0.0f};
+        float _textureHeightRatio{0.0f};
+        mutable Math::Matrix _projectionMatrix{};
+    };
+
+}  // namespace OnePlay::Graphics

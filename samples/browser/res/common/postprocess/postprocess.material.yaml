@@ -1,0 +1,39 @@
+material:
+  id: postprocess
+  renderState: {depthTest: false}
+
+  technique:
+    - id: Passthrough
+      pass:
+        vertexShader: res/common/postprocess/postprocess.vert
+        fragmentShader: res/common/postprocess/postprocess_passthrough.frag
+
+    - id: Grayscale
+      pass:
+        vertexShader: res/common/postprocess/postprocess.vert
+        fragmentShader: res/common/postprocess/postprocess_grayscale.frag
+
+    - id: Sepia
+      pass:
+        vertexShader: res/common/postprocess/postprocess.vert
+        fragmentShader: res/common/postprocess/postprocess_sepia.frag
+
+    - id: Pixelate
+      pass:
+        vertexShader: res/common/postprocess/postprocess.vert
+        fragmentShader: res/common/postprocess/postprocess_pixelate.frag
+
+    - id: Sobel Edge
+      pass:
+        vertexShader: res/common/postprocess/postprocess.vert
+        fragmentShader: res/common/postprocess/postprocess_sobeledge.frag
+
+    - id: Gaussian Blur
+      pass:
+        vertexShader: res/common/postprocess/postprocess.vert
+        fragmentShader: res/common/postprocess/postprocess_gaussianblur.frag
+
+    - id: Old Film
+      pass:
+        vertexShader: res/common/postprocess/postprocess.vert
+        fragmentShader: res/common/postprocess/postprocess_oldfilm.frag

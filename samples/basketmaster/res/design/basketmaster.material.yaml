@@ -1,0 +1,64 @@
+material:
+  - id: textured
+    u_worldViewProjectionMatrix: WORLD_VIEW_PROJECTION_MATRIX
+
+    sampler:
+      id: u_diffuseTexture
+      mipmap: true
+      wrapS: CLAMP
+      wrapT: CLAMP
+      minFilter: LINEAR_MIPMAP_LINEAR
+      magFilter: LINEAR
+    renderState: {cullFace: true, depthTest: true}
+
+    technique:
+      pass: {vertexShader: res/shaders/textured.vert, fragmentShader: res/shaders/textured.frag}
+
+  - id: colored
+    u_worldViewProjectionMatrix: WORLD_VIEW_PROJECTION_MATRIX
+    renderState: {cullFace: true, depthTest: true}
+
+    technique:
+      pass: {vertexShader: res/shaders/colored.vert, fragmentShader: res/shaders/colored.frag}
+
+  - id: Background__BackGroundTex
+    extends: textured
+    sampler: {id: u_diffuseTexture, path: res/png/bgTex.png, wrapS: REPEAT, wrapT: REPEAT}
+
+  - id: Basketball__BasketballTex
+    extends: textured
+    sampler: {id: u_diffuseTexture, path: res/png/BasketballTex.png, wrapS: REPEAT, wrapT: REPEAT}
+
+  - id: Court__CourtTex
+    extends: textured
+
+    sampler:
+      id: u_diffuseTexture
+      path: res/png/basketballCourtTex.png
+      wrapS: REPEAT
+      wrapT: REPEAT
+
+  - id: Dome__bluesky_jpg
+    extends: textured
+    sampler: {id: u_diffuseTexture, path: res/png/blueskyTex.png, wrapS: REPEAT, wrapT: REPEAT}
+
+  - id: Grass__GrassTex
+    extends: textured
+    sampler: {id: u_diffuseTexture, path: res/png/GrassTex.png, wrapS: REPEAT, wrapT: REPEAT}
+
+  - id: Hoop__HoopTex
+    extends: textured
+    sampler: {id: u_diffuseTexture, path: res/png/HoopTex.png, wrapS: REPEAT, wrapT: REPEAT}
+
+  - id: Material__PotTex_png
+    extends: textured
+    sampler: {id: u_diffuseTexture, path: res/png/PotTex.png, wrapS: REPEAT, wrapT: REPEAT}
+
+  - id: Scoreboard__ScoreboardTex
+    extends: textured
+    sampler: {id: u_diffuseTexture, path: res/png/scoreboardTex.png, wrapS: REPEAT, wrapT: REPEAT}
+
+  # The score plane inside the hoop.
+  - id: unnamed
+    extends: colored
+    u_diffuseColor: [0.8, 0.8, 0.8, 1]

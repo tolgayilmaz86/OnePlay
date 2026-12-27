@@ -1,0 +1,211 @@
+/**
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+#include "TextureSample.h"
+
+#include "SamplesGame.h"
+
+#if defined(ADD_SAMPLE)
+ADD_SAMPLE("Graphics", "Textures", TextureSample, 4);
+#endif
+
+//----------------------------------------------------------------------------
+Node*
+addQuadModelAndNode(Scene* scene, std::shared_ptr<Mesh> mesh) {
+    auto model = Model::create(mesh);
+    NodePtr node = scene->addNode();
+    node->setDrawable(model);
+    return node.get();
+}
+
+//----------------------------------------------------------------------------
+Node*
+addQuadModelAndNode(Scene* scene, float x, float y, float width, float height, float s1 = 0.0f, float t1 = 0.0f,
+                    float s2 = 1.0f, float t2 = 1.0f) {
+    auto mesh = Mesh::createQuad(x, y, width, height, s1, t1, s2, t2);
+    Node* node = addQuadModelAndNode(scene, mesh);
+    return node;
+}
+
+//----------------------------------------------------------------------------
+Material*
+setTextureUnlitMaterial(Model* model, const std::string& texturePath, bool mipmap = true) {
+    Material* material = model->setMaterial("res/shaders/textured.vert", "res/shaders/textured.frag");
+    material->setParameterAutoBinding("u_worldViewProjectionMatrix", "WORLD_VIEW_PROJECTION_MATRIX");
+
+    // Load the texture from file.
+    Texture::Sampler* sampler = material->getParameter("u_diffuseTexture")->setValue(texturePath, mipmap);
+    if (mipmap)
+        sampler->setFilterMode(Texture::LINEAR_MIPMAP_LINEAR, Texture::LINEAR);
+    else
+        sampler->setFilterMode(Texture::LINEAR, Texture::LINEAR);
+    sampler->setWrapMode(Texture::CLAMP, Texture::CLAMP);
+    material->getStateBlock()->setCullFace(true);
+    material->getStateBlock()->setDepthTest(true);
+    material->getStateBlock()->setDepthWrite(true);
+    return material;
+}
+
+//----------------------------------------------------------------------------
+TextureSample::TextureSample() : _font(nullptr), _scene(nullptr) {}
+
+//----------------------------------------------------------------------------
+void
+TextureSample::initialize() {
+    // Create the font for drawing the framerate.
+    _font = required(Font::create("res/ui/arial.gpb"), "its font");
+
+    // Create an empty scene.
+    _scene = Scene::create();
+
+    // Create a camera and add it to the scene as the active camera.
+    auto camera = Camera::createPerspective(45_deg, getAspectRatio(), 1, 1000);
+    auto cameraNode = _scene->addNode("camera");
+    cameraNode->setCamera(camera);
+    _scene->setActiveCamera(camera);
+    cameraNode->translate(0, 0, 50);
+    camera.reset();
+
+    // fontSize and textWidth are only read by the commented-out labels below.
+    [[maybe_unused]] const float fontSize = 18;
+    const float cubeSize = 10.0f;
+    float x, y;
+    [[maybe_unused]] float textWidth;
+    // Find the width of the cube in screen space
+    _scene->getActiveCamera()->project(getViewport(), Vector3(cubeSize, 0, 0), &x, &y);
+    textWidth = x - (getWidth() >> 1);
+    // Textured quad mesh
+    {
+        Node* node = addQuadModelAndNode(_scene.get(), 0, 0, cubeSize, cubeSize);
+        setTextureUnlitMaterial(node->getDrawableAs<Model>(), "res/png/color-wheel.png");
+        node->setTranslation(-25, cubeSize, 0);
+        // Find the position of the node in screen space
+        _scene->getActiveCamera()->project(getViewport(), node->getTranslationWorld(), &x, &y);
+
+        //_text.push_back(Text::create("res/ui/arial.gpb", "Quad: Textured", Rectangle(x, y,
+        // textWidth, fontSize), Vector4::one(), fontSize, Font::ALIGN_TOP_HCENTER, false));
+    }
+    // Textured quad points
+    {
+        auto mesh = Mesh::createQuad(Vector3(0, cubeSize, 0), Vector3(0, 0, 0), Vector3(cubeSize, cubeSize, 0),
+                                     Vector3(cubeSize, 0, 0));
+        Node* node = addQuadModelAndNode(_scene.get(), mesh);
+
+        setTextureUnlitMaterial(node->getDrawableAs<Model>(), "res/png/color-wheel.png");
+        node->setTranslation(-14, cubeSize, 0);
+        _scene->getActiveCamera()->project(getViewport(), node->getTranslationWorld(), &x, &y);
+        //_text.push_back(_font->createText("Quad: Points", Rectangle(x, y, textWidth, fontSize),
+        // Vector4::one(), fontSize, Font::ALIGN_TOP_HCENTER, false));
+    }
+    // Texture clamp
+    {
+        Node* node = addQuadModelAndNode(_scene.get(), 0, 0, cubeSize, cubeSize, -1, -1, 2, 2);
+        setTextureUnlitMaterial(node->getDrawableAs<Model>(), "res/png/color-wheel.png");
+        node->setId("clamp");
+        node->setTranslation(-3, cubeSize, 0);
+        _scene->getActiveCamera()->project(getViewport(), node->getTranslationWorld(), &x, &y);
+        //_text.push_back(_font->createText("Wrap: Clamp", Rectangle(x, y, textWidth, fontSize),
+        // Vector4::one(), fontSize, Font::ALIGN_TOP_HCENTER, false));
+    }
+    // Texture wrapped+repeat
+    {
+        Node* node = addQuadModelAndNode(_scene.get(), 0, 0, cubeSize, cubeSize, -1, -1, 2, 2);
+        setTextureUnlitMaterial(node->getDrawableAs<Model>(), "res/png/color-wheel.png");
+        node->setId("repeat");
+        Texture::Sampler* sampler =
+            node->getDrawableAs<Model>()->getMaterial()->getParameter("u_diffuseTexture")->getSampler();
+        if (sampler) {
+            sampler->setWrapMode(Texture::REPEAT, Texture::REPEAT);
+        }
+        node->setTranslation(8, cubeSize, 0);
+        _scene->getActiveCamera()->project(getViewport(), node->getTranslationWorld(), &x, &y);
+        //_text.push_back(_font->createText("Wrap: Repeat", Rectangle(x, y, textWidth, fontSize),
+        // Vector4::one(), fontSize, Font::ALIGN_HCENTER, false));
+    }
+    // Mipmapping Off
+    {
+        Node* node = addQuadModelAndNode(_scene.get(), 0, 0, cubeSize, cubeSize);
+        setTextureUnlitMaterial(node->getDrawableAs<Model>(), "res/png/logo.png", false);
+        node->setId("mipmap off");
+        node->setTranslation(-25.5f, -2.5f, 0);
+        _scene->getActiveCamera()->project(getViewport(), node->getTranslationWorld(), &x, &y);
+        //_text.push_back(_font->createText("MipMap: Off", Rectangle(x, y, textWidth, fontSize),
+        // Vector4::one(), fontSize, Font::ALIGN_HCENTER, false));
+    }
+    // Mipmapping On
+    {
+        Node* node = addQuadModelAndNode(_scene.get(), 0, 0, cubeSize, cubeSize);
+        setTextureUnlitMaterial(node->getDrawableAs<Model>(), "res/png/logo.png");
+        node->setId("mipmap on");
+        node->setTranslation(-5.5f, -2.5f, 0);
+        _scene->getActiveCamera()->project(getViewport(), node->getTranslationWorld(), &x, &y);
+        //_text.push_back(_font->createText("MipMap: On", Rectangle(x, y, textWidth, fontSize),
+        // Vector4::one(), fontSize, Font::ALIGN_HCENTER, false));
+    }
+}
+
+//----------------------------------------------------------------------------
+void
+TextureSample::finalize() {
+    // Model and font are reference counted and should be released before closing this sample.
+    _scene.reset();
+    _font.reset();
+}
+
+//----------------------------------------------------------------------------
+void
+TextureSample::update(float elapsedTime) {
+    Node* n1 = _scene->findNode("mipmap on");
+    Node* n2 = _scene->findNode("mipmap off");
+    // move these nodes between 0 and -900 using a sine wave
+    const float phase = static_cast<float>(getAbsoluteTime()) / 1500.0f * kPi;
+    float z = -(std::sin(phase) + 1.0f) * 900.0f / 2.0f;
+    n1->setTranslationZ(z);
+    n2->setTranslationZ(z);
+}
+
+//----------------------------------------------------------------------------
+void
+TextureSample::render(float elapsedTime) {
+    // Clear the color and depth buffers
+    clear(CLEAR_COLOR_DEPTH, Vector4::zero(), 1.0f, 0);
+
+    // Visit all the nodes in the scene, drawing the models/mesh.
+    _scene->visit(this, &TextureSample::drawScene);
+
+    drawFrameRate(_font, Vector4(0, 0.5f, 1, 1), 5, 1, getFrameRate());
+}
+
+//----------------------------------------------------------------------------
+void
+TextureSample::touchEvent(Touch::TouchEvent evt, int x, int y, unsigned int contactIndex) {
+    switch (evt) {
+        case Touch::TOUCH_PRESS:
+            if (x < 75 && y < 50) {
+                // Toggle Vsync if the user touches the top left corner
+                setVsync(!isVsync());
+            }
+            break;
+        case Touch::TOUCH_RELEASE: break;
+        case Touch::TOUCH_MOVE: break;
+    };
+}
+
+//----------------------------------------------------------------------------
+bool
+TextureSample::drawScene(Node* node) {
+    Drawable* drawable = node->getDrawable();
+    if (drawable)
+        drawable->draw();
+    return true;
+}

@@ -1,0 +1,106 @@
+theme:
+  id: particleEditor
+  texture: res/editor.png
+
+  imageList:
+    - id: normalImages
+      color: "#4A8799ff"
+      image:
+        - {id: unchecked, region: [78, 1, 46, 46]}
+        - {id: checked, region: [78, 46, 46, 46]}
+        - {id: unselected, region: [127, 1, 46, 46]}
+        - {id: selected, region: [127, 46, 46, 46]}
+        - {id: minCap, region: [3, 99, 8, 24]}
+        - {id: maxCap, region: [3, 99, 8, 24]}
+        - {id: marker, region: [16, 113, 18, 18]}
+        - {id: track, region: [39, 119, 32, 6]}
+        - {id: textCaret, region: [5, 149, 11, 25], color: "#C3D9BFff"}
+        - {id: scrollBarTopCap, region: [0, 99, 19, 5]}
+        - {id: verticalScrollBar, region: [0, 104, 19, 19]}
+        - {id: scrollBarBottomCap, region: [0, 138, 19, 5]}
+
+    - id: activeImages
+      extends: normalImages
+      color: "#C3D9BFff"
+      image:
+        - {id: unchecked, region: [78, 91, 46, 46]}
+        - {id: checked, region: [78, 91, 46, 46]}
+        - {id: unselected, region: [127, 91, 46, 46]}
+        - {id: selected, region: [127, 91, 46, 46]}
+
+  skin:
+    - id: mainNormal
+      border: {left: 10, right: 10, top: 10, bottom: 10}
+      region: [1, 1, 74, 74]
+      color: "#4A8799ff"
+    - {id: mainActive, extends: mainNormal, color: "#C3D9BFff"}
+
+    - id: formEntry
+      border: {left: 6, right: 6, top: 2, bottom: 2}
+      region: [20, 20, 10, 10]
+      color: "#4A8799ff"
+    - {id: formFocus, extends: formEntry, color: "#C3D9BFff"}
+
+  style:
+    - id: basic
+      stateNormal:
+        skin: mainNormal
+        imageList: normalImages
+        font: res/ui/arial.gpb
+        textColor: "#ffffffff"
+        fontSize: 18
+        textAlignment: ALIGN_VCENTER_HCENTER
+      stateFocus: {textColor: "#ff0000ff"}
+      stateActive: {imageList: activeImages}
+
+    - id: particleProps
+      extends: basic
+      padding: {left: 10}
+
+    - id: buttonStyle
+      extends: basic
+      padding: {top: -10, bottom: -10}
+      stateNormal: {font: res/ui/arial.gpb, fontSize: 18}
+      stateActive: {skin: mainActive}
+
+    - id: noBorder
+      stateNormal:
+        imageList: normalImages
+        font: res/ui/arial.gpb
+        textColor: "#ffffffff"
+        fontSize: 14
+        textAlignment: ALIGN_VCENTER_HCENTER
+      stateFocus: {textColor: "#ff0000ff"}
+      stateActive: {imageList: activeImages, textAlignment: ALIGN_VCENTER_HCENTER}
+
+    - id: iconNoBorder
+      extends: noBorder
+      stateNormal: {font: res/ui/arial.gpb, fontSize: 16, textAlignment: ALIGN_VCENTER_LEFT}
+      stateActive: {font: res/ui/arial.gpb, fontSize: 18, textAlignment: ALIGN_VCENTER_LEFT}
+
+    - id: image
+      extends: noBorder
+      padding: {bottom: 4}
+
+    - id: radio
+      extends: noBorder
+      stateNormal: {font: res/ui/arial.gpb, fontSize: 18, textAlignment: ALIGN_VCENTER_LEFT}
+      stateActive: {font: res/ui/arial.gpb, fontSize: 16, textAlignment: ALIGN_VCENTER_LEFT}
+
+    - id: textBox
+      extends: basic
+      stateNormal:
+        skin: formEntry
+        font: res/ui/arial.gpb
+        fontSize: 14
+        textAlignment: ALIGN_TOP_LEFT
+      stateFocus: {skin: formFocus, font: res/ui/arial.gpb, fontSize: 14}
+
+    - id: title
+      padding: {top: 2, left: 5, right: -5}
+      stateNormal:
+        textColor: "#ffffffff"
+        font: res/ui/arial.gpb
+        fontSize: 18
+        textAlignment: ALIGN_TOP_LEFT
+      stateActive: {textColor: "#C3D9BFff"}

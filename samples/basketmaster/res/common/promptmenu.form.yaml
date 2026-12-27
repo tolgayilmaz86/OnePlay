@@ -1,0 +1,14 @@
+form:
+  id: promptmenu
+  alignment: ALIGN_VCENTER_HCENTER
+
+  label:
+    id: pausedLabel
+    size: [300, 30]
+    textAlignment: ALIGN_LEFT
+    text: Paused
+    fontSize: 22
+
+  button:
+    - {id: newGameButton, position: [0, 40], size: [150, 50], text: New Game}
+    - {id: quitGameButton, extends: newGameButton, position: [150, 40], text: Quit Game}

@@ -1,0 +1,282 @@
+material:
+  - id: textured
+    # uniforms
+    u_worldViewProjectionMatrix: WORLD_VIEW_PROJECTION_MATRIX
+    u_inverseTransposeWorldViewMatrix: INVERSE_TRANSPOSE_WORLD_VIEW_MATRIX
+
+    # samplers
+    sampler:
+      id: u_diffuseTexture
+      mipmap: true
+      wrapS: REPEAT
+      wrapT: REPEAT
+      minFilter: LINEAR_MIPMAP_LINEAR
+      magFilter: LINEAR
+
+    # render state
+    renderState:
+      cullFace: true
+      depthTest: true
+
+    technique:
+      pass:
+        id: 0
+        # shaders
+        vertexShader: res/shaders/textured.vert
+        fragmentShader: res/shaders/textured.frag
+        defines: DIRECTIONAL_LIGHT_COUNT 1
+
+  - id: texturedUnlit
+    # uniforms
+    u_worldViewProjectionMatrix: WORLD_VIEW_PROJECTION_MATRIX
+
+    # samplers
+    sampler:
+      id: u_diffuseTexture
+      mipmap: true
+      wrapS: REPEAT
+      wrapT: REPEAT
+      minFilter: LINEAR_MIPMAP_LINEAR
+      magFilter: LINEAR
+
+    # render state
+    renderState:
+      cullFace: true
+      depthTest: true
+
+    technique:
+      pass:
+        id: 0
+        # shaders
+        vertexShader: res/shaders/textured.vert
+        fragmentShader: res/shaders/textured.frag
+
+  - id: textured-alphatest
+    extends: texturedUnlit
+
+    technique:
+      pass: {id: 0, defines: TEXTURE_DISCARD_ALPHA}
+
+  - id: colored
+    # uniforms
+    u_worldViewProjectionMatrix: WORLD_VIEW_PROJECTION_MATRIX
+    u_inverseTransposeWorldViewMatrix: INVERSE_TRANSPOSE_WORLD_VIEW_MATRIX
+
+    # render state
+    renderState:
+      cullFace: true
+      depthTest: true
+
+    technique:
+      pass:
+        id: 0
+        # shaders
+        vertexShader: res/shaders/colored.vert
+        fragmentShader: res/shaders/colored.frag
+        defines: DIRECTIONAL_LIGHT_COUNT 1
+
+  - id: coloredUnlit
+    # uniforms
+    u_worldViewProjectionMatrix: WORLD_VIEW_PROJECTION_MATRIX
+
+    # render state
+    renderState:
+      cullFace: true
+      depthTest: true
+
+    technique:
+      pass:
+        id: 0
+        # shaders
+        vertexShader: res/shaders/colored.vert
+        fragmentShader: res/shaders/colored.frag
+
+  - id: car
+    extends: textured
+    sampler: {id: u_diffuseTexture, path: "@car"}
+  - {id: tile, extends: texturedUnlit}
+
+  - id: tile1
+    extends: tile
+    sampler: {id: u_diffuseTexture, path: "@panel_1"}
+
+  - id: tile2
+    extends: tile
+    sampler: {id: u_diffuseTexture, path: "@panel_2"}
+
+  - id: tile3
+    extends: tile
+    sampler: {id: u_diffuseTexture, path: "@panel_3"}
+
+  - id: tile4
+    extends: tile
+    sampler: {id: u_diffuseTexture, path: "@panel_4"}
+
+  - id: tile5
+    extends: tile
+    sampler: {id: u_diffuseTexture, path: "@panel_5"}
+
+  - id: tile6
+    extends: tile
+    sampler: {id: u_diffuseTexture, path: "@panel_6"}
+
+  - id: tile7
+    extends: tile
+    sampler: {id: u_diffuseTexture, path: "@panel_7"}
+
+  - id: tile8
+    extends: tile
+    sampler: {id: u_diffuseTexture, path: "@panel_8"}
+
+  - id: tile9
+    extends: tile
+    sampler: {id: u_diffuseTexture, path: "@panel_9"}
+
+  - id: tile10
+    extends: tile
+    sampler: {id: u_diffuseTexture, path: "@panel_10"}
+
+  - id: tile11
+    extends: tile
+    sampler: {id: u_diffuseTexture, path: "@panel_11"}
+
+  - id: tile12
+    extends: tile
+    sampler: {id: u_diffuseTexture, path: "@panel_12"}
+
+  - id: tile13
+    extends: tile
+    sampler: {id: u_diffuseTexture, path: "@panel_13"}
+
+  - id: tile14
+    extends: tile
+    sampler: {id: u_diffuseTexture, path: "@panel_14"}
+
+  - id: tile15
+    extends: tile
+    sampler: {id: u_diffuseTexture, path: "@panel_15"}
+
+  - id: tile16
+    extends: tile
+    sampler: {id: u_diffuseTexture, path: "@panel_16"}
+
+  - id: track
+    extends: texturedUnlit
+
+    sampler:
+      - {id: u_diffuseTexture, path: "@gravel_2"}
+      - id: u_lightmapTexture
+        path: "@track_1"
+        mipmap: true
+        wrapS: REPEAT
+        wrapT: REPEAT
+        minFilter: LINEAR_MIPMAP_LINEAR
+        magFilter: LINEAR
+
+    technique:
+      pass: {id: 0, defines: LIGHTMAP;TEXCOORD1}
+
+  - id: pillar
+    extends: textured
+    sampler: {id: u_diffuseTexture, path: "@textures_8"}
+
+  - id: rail
+    extends: texturedUnlit
+    sampler: {id: u_diffuseTexture, path: "@rails"}
+    renderState: {cullFace: false, blend: true, srcBlend: SRC_ALPHA, dstBlend: ONE_MINUS_SRC_ALPHA}
+
+  - id: tree
+    extends: textured-alphatest
+    renderState: {cullFace: false}
+
+  - id: treepine
+    extends: tree
+    sampler: {id: u_diffuseTexture, path: "@tree_3"}
+
+  - id: treelightgreen
+    extends: tree
+    sampler: {id: u_diffuseTexture, path: "@tree_7"}
+
+  - id: treebig
+    extends: tree
+    sampler: {id: u_diffuseTexture, path: "@tree_4"}
+
+  - id: treebrown
+    extends: tree
+    sampler: {id: u_diffuseTexture, path: "@tree_2"}
+
+  - id: treetall
+    extends: tree
+    sampler: {id: u_diffuseTexture, path: "@tree"}
+
+  - id: treetallpine
+    extends: tree
+    sampler: {id: u_diffuseTexture, path: "@tree_5"}
+
+  - id: treewhitepine
+    extends: tree
+    sampler: {id: u_diffuseTexture, path: "@tree_6"}
+
+  - id: treedetailed
+    extends: tree
+    sampler: {id: u_diffuseTexture, path: "@d_tree"}
+
+  - id: shrublightgreen
+    extends: tree
+    sampler: {id: u_diffuseTexture, path: "@shrub_1"}
+
+  - id: shrubdark
+    extends: tree
+    sampler: {id: u_diffuseTexture, path: "@shrub_2"}
+
+  - id: shruborange
+    extends: tree
+    sampler: {id: u_diffuseTexture, path: "@shrub_3"}
+
+  - id: grassgreen
+    extends: tree
+    sampler: {id: u_diffuseTexture, path: "@grassbunch_1"}
+
+  - id: grassred
+    extends: tree
+    sampler: {id: u_diffuseTexture, path: "@grassbunch_2"}
+
+  - id: trunk
+    extends: textured
+    sampler: {id: u_diffuseTexture, path: "@trunk_1"}
+
+  - id: trunk2
+    extends: textured
+    sampler: {id: u_diffuseTexture, path: "@trunk_2"}
+
+  - id: chain
+    extends: textured-alphatest
+    sampler: {id: u_diffuseTexture, path: "@chain_fence_1"}
+    renderState: {cullFace: false}
+
+  - id: wall
+    extends: texturedUnlit
+    sampler: {id: u_diffuseTexture, path: "@design_11"}
+  - {id: lightpost, extends: colored, u_diffuseColor: [0.1, 0.1, 0.1, 1.0]}
+  - {id: lightbulb, extends: coloredUnlit, u_diffuseColor: [1, 1, 0.815, 1]}
+
+  - id: water
+    extends: colored
+    u_diffuseColor: [0.75, 0.9, 0.95, 0.85]
+    renderState: {blend: true, srcBlend: SRC_ALPHA, dstBlend: ONE_MINUS_SRC_ALPHA}
+
+  - id: mountains
+    extends: texturedUnlit
+    sampler: {id: u_diffuseTexture, path: "@panorama_2"}
+
+    renderState:
+      cullFace: false
+      depthWrite: false
+      blend: true
+      srcBlend: SRC_ALPHA
+      dstBlend: ONE_MINUS_SRC_ALPHA
+
+  - id: skydome
+    extends: texturedUnlit
+    sampler: {id: u_diffuseTexture, path: "@panorama_3"}
+    renderState: {cullFace: false}

@@ -1,0 +1,54 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "oneplay",
+  "description": "Modern C++20 game engine based on Gameplay3D.",
+  "dependencies": [
+    {
+      "name": "glew",
+      "platform": "!emscripten"
+    },
+    "libpng",
+    {
+      "name": "sdl3",
+      "default-features": false,
+      "features": [
+        "wayland",
+        "x11"
+      ],
+      "platform": "linux"
+    }
+  ],
+  "default-features": [
+    "audio",
+    "physics"
+  ],
+  "features": {
+    "audio": {
+      "description": "The audio module (ONEPLAY_AUDIO): Ogg Vorbis decoding, and OpenAL outside the browser",
+      "dependencies": [
+        "libvorbis",
+        {
+          "name": "openal-soft",
+          "platform": "!emscripten"
+        }
+      ]
+    },
+    "physics": {
+      "description": "The physics module (ONEPLAY_PHYSICS): Bullet",
+      "dependencies": [
+        "bullet3"
+      ]
+    },
+    "tracy": {
+      "description": "Profiling with Tracy (ONEPLAY_TRACY): frames, zones and allocations, outside the browser",
+      "dependencies": [
+        {
+          "name": "tracy",
+          "default-features": false,
+          "platform": "!emscripten"
+        }
+      ]
+    }
+  },
+  "builtin-baseline": "29ff5b8131d0c6c8fcb8fbaef35992f0d507cd7c"
+}

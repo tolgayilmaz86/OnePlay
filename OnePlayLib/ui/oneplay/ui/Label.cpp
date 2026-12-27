@@ -1,0 +1,129 @@
+/**
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+#include <oneplay/Base.h>
+#include <oneplay/ui/Label.h>
+
+namespace {
+    LOG_DECLARE_MODULE(Label);
+}
+
+using namespace OnePlay::Graphics;
+using namespace OnePlay::Math;
+using namespace OnePlay::Scenes;
+
+namespace OnePlay::UI {
+
+    //----------------------------------------------------------------------------
+    LabelPtr Label::create(const std::string& id, Theme::Style* style) noexcept {
+        auto label = std::make_shared<Label>();
+        label->_id = id;
+        label->initialize("Label", style, nullptr);
+        return label;
+    }
+
+    //----------------------------------------------------------------------------
+    ControlPtr Label::create(Theme::Style* style, Properties* properties) noexcept {
+        auto label = std::make_shared<Label>();
+        label->initialize("Label", style, properties);
+        return label;
+    }
+
+    //----------------------------------------------------------------------------
+    void Label::initialize(const std::string& typeName, Theme::Style* style, Properties* properties) noexcept {
+        Control::initialize(typeName, style, properties);
+
+        if (properties) {
+            const auto& text = properties->getString("text");
+            if (!text.empty()) {
+                _text = text;
+            }
+        }
+    }
+
+    //----------------------------------------------------------------------------
+    void Label::setText(const std::string& text) noexcept {
+        if (text != _text) {
+            _text = text;
+            if (_autoSize != AUTO_SIZE_NONE)
+                setDirty(_kDirtyBounds);
+        }
+    }
+
+    //----------------------------------------------------------------------------
+    void Label::update(float elapsedTime) noexcept {
+        Control::update(elapsedTime);
+
+        // Update text opacity each frame since opacity is updated in Control::update.
+        _textColor = getTextColor(getState());
+        _textColor.w *= _opacity;
+    }
+
+    //----------------------------------------------------------------------------
+    void Label::updateState(State state) noexcept {
+        Control::updateState(state);
+
+        _font = getFont(state);
+    }
+
+    //----------------------------------------------------------------------------
+    void Label::updateBounds() noexcept {
+        Control::updateBounds();
+
+        if (_autoSize != AUTO_SIZE_NONE && _font) {
+            // Measure bounds based only on normal state so that bounds updates are not always required
+            // on state changes. This is a trade-off for functionality vs performance, but changing the
+            // size of UI controls on hover/focus/etc is a pretty bad practice so we'll prioritize
+            // performance here.
+            unsigned int w, h;
+            _font->measureText(_text, getFontSize(NORMAL), &w, &h);
+            if (Core::hasFlag(_autoSize, AUTO_SIZE_WIDTH)) {
+                setWidthInternal(w + getBorder(NORMAL).left + getBorder(NORMAL).right + getPadding().left +
+                                 getPadding().right);
+            }
+            if (Core::hasFlag(_autoSize, AUTO_SIZE_HEIGHT)) {
+                setHeightInternal(h + getBorder(NORMAL).top + getBorder(NORMAL).bottom + getPadding().top +
+                                  getPadding().bottom);
+            }
+        }
+    }
+
+    //----------------------------------------------------------------------------
+    void Label::updateAbsoluteBounds(const Vector2& offset) noexcept {
+        Control::updateAbsoluteBounds(offset);
+
+        _textBounds.set((int)_viewportBounds.x, (int)_viewportBounds.y, _viewportBounds.width, _viewportBounds.height);
+    }
+
+    //----------------------------------------------------------------------------
+    unsigned int Label::drawText(Form* form, const Rectangle& clip) noexcept {
+        // Draw the text.
+        if (_text.size() > 0 && _font) {
+            Control::State state = getState();
+            unsigned int fontSize = getFontSize(state);
+
+            SpriteBatch* batch = _font->getSpriteBatch(fontSize);
+            startBatch(form, batch);
+            _font->drawText(_text, _textBounds, _textColor, fontSize,
+                            {.justify = getTextAlignment(state),
+                             .rightToLeft = getTextRightToLeft(state),
+                             .clip = _viewportClipBounds});
+            finishBatch(form, batch);
+
+            return 1;
+        }
+
+        return 0;
+    }
+
+}  // namespace OnePlay::UI

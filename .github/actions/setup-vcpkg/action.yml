@@ -1,0 +1,38 @@
+name: Set up vcpkg
+description: Installs vcpkg at the version vcpkg.json names, and caches the packages it builds. Sets ONEPLAY_VCPKG.
+
+inputs:
+  cache-name:
+    description: Names the cache, one for each platform
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Install vcpkg
+      id: vcpkg
+      shell: bash
+      run: |
+        baseline=$(jq -r '."builtin-baseline"' vcpkg.json)
+        root="$RUNNER_TEMP/vcpkg"
+        mkdir -p "$root" "$RUNNER_TEMP/vcpkg-cache"
+        git -C "$root" init -q
+        git -C "$root" fetch -q --depth 1 https://github.com/microsoft/vcpkg "$baseline"
+        git -C "$root" checkout -q FETCH_HEAD
+        if [ "$RUNNER_OS" = Windows ]; then
+          "$root/bootstrap-vcpkg.bat" -disableMetrics
+          root=$(cygpath -m "$root")
+        else
+          "$root/bootstrap-vcpkg.sh" -disableMetrics
+        fi
+        echo "ONEPLAY_VCPKG=$root" >> "$GITHUB_ENV"
+        echo "VCPKG_DEFAULT_BINARY_CACHE=${root%/vcpkg}/vcpkg-cache" >> "$GITHUB_ENV"
+        echo "image=$ImageVersion" >> "$GITHUB_OUTPUT"
+
+    # A run for a tag can use the cache of a run on main, but not of a run for another tag.
+    - name: Cache the packages
+      uses: actions/cache@v6
+      with:
+        path: ${{ runner.temp }}/vcpkg-cache
+        key: vcpkg-${{ inputs.cache-name }}-${{ hashFiles('vcpkg.json') }}-${{ steps.vcpkg.outputs.image }}
+        restore-keys: vcpkg-${{ inputs.cache-name }}-${{ hashFiles('vcpkg.json') }}-

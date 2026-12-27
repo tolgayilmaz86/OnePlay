@@ -1,0 +1,204 @@
+/**
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+#include "SpriteSample.h"
+
+#include "SamplesGame.h"
+
+#if defined(ADD_SAMPLE)
+ADD_SAMPLE("Graphics", "Sprite", SpriteSample, 6);
+#endif
+
+//----------------------------------------------------------------------------
+SpriteSample::SpriteSample()
+    : _font(nullptr)
+    , _scene(nullptr)
+    , _cameraNode(nullptr)
+    , _playerSprite(nullptr)
+    , _playerNode(nullptr)
+    , _playerAnimation(nullptr)
+    , _playerMovement(0) {}
+
+//----------------------------------------------------------------------------
+void
+SpriteSample::initialize() {
+    // Create the font for drawing the framerate.
+    _font = required(Font::create("res/ui/arial.gpb"), "its font");
+
+    // Load sprite scene
+    _scene = required(Scene::load("res/common/sprites/sprite.scene.yaml"), "its scene");
+    _cameraNode = _scene->findNode("camera");
+
+    // Setup the player
+    _playerNode = _scene->findNode("player");
+    _playerSprite = _playerNode->getDrawableAs<Sprite>();
+
+    // Idle [0] - Set at load time
+    // Walk [1 - 11]
+    _playerSprite->setFrameSource(1, Rectangle(0, 0, 72, 92));
+    _playerSprite->setFrameSource(2, Rectangle(73, 0, 72, 97));
+    _playerSprite->setFrameSource(3, Rectangle(146, 0, 72, 97));
+    _playerSprite->setFrameSource(4, Rectangle(0, 98, 72, 97));
+    _playerSprite->setFrameSource(5, Rectangle(73, 98, 72, 97));
+    _playerSprite->setFrameSource(6, Rectangle(146, 98, 72, 97));
+    _playerSprite->setFrameSource(7, Rectangle(219, 0, 72, 97));
+    _playerSprite->setFrameSource(8, Rectangle(292, 0, 72, 97));
+    _playerSprite->setFrameSource(9, Rectangle(219, 98, 72, 97));
+    _playerSprite->setFrameSource(10, Rectangle(365, 0, 72, 97));
+    _playerSprite->setFrameSource(11, Rectangle(292, 98, 72, 97));
+    // Jump[12]
+    _playerSprite->setFrameSource(12, Rectangle(438, 93, 67, 94));
+
+    // The player animation clips
+    unsigned int keyTimes[4] = {0, 1, 11, 12};
+    float keyValues[4] = {0, 1, 11, 12};
+    _playerAnimation = _playerSprite->createAnimation("player-animations", Sprite::kAnimateKeyframe, keyTimes,
+                                                      keyValues, Curve::LINEAR);
+    _playerAnimation->createClip("idle", 0, 0);
+    _playerAnimation->createClip("walk", 1, 11)->setRepeatCount(AnimationClip::kRepeatIndefinite);
+    // Set the speed to 24 FPS
+    _playerAnimation->getClip("walk")->setSpeed(24.0f / 1000.0f);
+    _playerAnimation->play("idle");
+
+    // Setup player text
+    Node* playerTextNode = _scene->findNode("text");
+    NodePtr playerTextNodePtr = playerTextNode->shared_from_this();
+    _scene->removeNode(playerTextNode);
+    // XXX This is because SceneLoader doesn't support loading child nodes for other nodes
+    _playerNode->addChild(playerTextNodePtr);
+
+    playerTextNode->translateY(_playerSprite->getHeight());
+    Text* playerText = playerTextNode->getDrawableAs<Text>();
+    playerText->setJustify(Font::ALIGN_TOP_HCENTER);
+    playerText->setWidth(_playerSprite->getWidth());
+
+    // Custom Effect in sprite. If it fails (the error is logged), the water draws with the default one.
+    const Result<EffectPtr> waterEffect =
+        Effect::createFromFile("res/shaders/sprite.vert", "res/common/sprites/water2d.frag");
+    SpritePtr waterSprite = Sprite::create("res/common/sprites/water2d.png", getWidth() * 5, getHeight() / 3,
+                                           waterEffect ? waterEffect->get() : nullptr);
+
+    waterSprite->setAnchor(Vector2::zero());
+    waterSprite->setOpacity(0.5f);
+    _scene->findNode("water")->setDrawable(waterSprite);
+    Material* waterMaterial = waterSprite->getMaterial();
+    if (const Result<SamplerPtr> noiseSampler = Texture::Sampler::create("res/common/sprites/water2d-noise.png"))
+        waterMaterial->getParameter("u_texture_noise")->setValue(noiseSampler->get());
+    waterMaterial->getParameter("u_time")->bindValue(this, &SpriteSample::getTime);
+}
+
+//----------------------------------------------------------------------------
+void
+SpriteSample::finalize() {
+    _scene.reset();
+    _font.reset();
+}
+
+//----------------------------------------------------------------------------
+void
+SpriteSample::update(float elapsedTime) {
+    if ((_playerMovement & WALK_FORWARD) == WALK_FORWARD) {
+        float moveX = 0.25f * elapsedTime;
+        _cameraNode->translateX(moveX);
+        _playerSprite->setFlip(Sprite::FLIP_NONE);
+        _playerNode->translateX(moveX);
+        if (!_playerAnimation->getClip("walk")->isPlaying()) {
+            _playerAnimation->stop("idle");
+            _playerAnimation->play("walk");
+        }
+    } else if ((_playerMovement & WALK_BACKWARD) == WALK_BACKWARD) {
+        float moveX = -0.25f * elapsedTime;
+        _cameraNode->translateX(moveX);
+        _playerSprite->setFlip(Sprite::FLIP_HORIZONTAL);
+        _playerNode->translateX(moveX);
+        if (!_playerAnimation->getClip("walk")->isPlaying()) {
+            _playerAnimation->stop("idle");
+            _playerAnimation->play("walk");
+        }
+    } else {
+        // IDLE
+        if (!_playerAnimation->getClip("idle")->isPlaying()) {
+            _playerAnimation->stop("walk");
+            _playerAnimation->play("idle");
+        }
+    }
+}
+
+//----------------------------------------------------------------------------
+void
+SpriteSample::render(float elapsedTime) {
+    // Clear the color and depth buffers
+    clear(CLEAR_COLOR_DEPTH, Vector4::zero(), 1.0f, 0);
+
+    // Visit all the nodes in the scene, drawing the sprites
+    _scene->visit(this, &SpriteSample::drawScene);
+
+    drawFrameRate(_font, Vector4(0, 0.5f, 1, 1), 5, 1, getFrameRate());
+}
+
+//----------------------------------------------------------------------------
+void
+SpriteSample::keyEvent(Keyboard::KeyEvent evt, Keyboard::Key key) {
+    if (evt == Keyboard::KEY_PRESS) {
+        switch (key) {
+            case Keyboard::KEY_A: _playerMovement |= WALK_BACKWARD; break;
+            case Keyboard::KEY_D: _playerMovement |= WALK_FORWARD; break;
+            case Keyboard::KEY_C: {
+                NodePtr clone = _playerNode->clone();
+                _scene->addNode(clone);
+                clone->translateZ(-1);
+                break;
+            }
+            default: break;
+        }
+    } else if (evt == Keyboard::KEY_RELEASE) {
+        switch (key) {
+            case Keyboard::KEY_A: _playerMovement &= ~WALK_BACKWARD; break;
+            case Keyboard::KEY_D: _playerMovement &= ~WALK_FORWARD; break;
+            default: break;
+        }
+    }
+}
+
+//----------------------------------------------------------------------------
+void
+SpriteSample::touchEvent(Touch::TouchEvent evt, int x, int y, unsigned int contactIndex) {
+    switch (evt) {
+        case Touch::TOUCH_PRESS:
+            if (x < 75 && y < 50) {
+                // Toggle Vsync if the user touches the top left corner
+                setVsync(!isVsync());
+                return;
+            }
+            break;
+        case Touch::TOUCH_RELEASE: break;
+        case Touch::TOUCH_MOVE: break;
+    };
+}
+
+//----------------------------------------------------------------------------
+bool
+SpriteSample::drawScene(Node* node) {
+    Drawable* drawable = node->getDrawable();
+    if (drawable)
+        drawable->draw();
+
+    return true;
+}
+
+//----------------------------------------------------------------------------
+float
+SpriteSample::getTime() const {
+    // One turn a second. Wrap the time first, so the angle keeps its float precision over a long run.
+    return static_cast<float>(std::fmod(Game::getGameTime() * 0.001, 1.0)) * kTwoPi;
+}

@@ -1,0 +1,371 @@
+material:
+  id: lighting
+  u_textureRepeat: [1.0, 1.0]
+
+  technique:
+    - id: unlit
+      pass:
+        id: 0
+        # shaders
+        vertexShader: res/shaders/textured.vert
+        fragmentShader: res/shaders/textured.frag
+        defines: TEXTURE_REPEAT
+        # uniforms
+        u_worldViewProjectionMatrix: WORLD_VIEW_PROJECTION_MATRIX
+        # samplers
+        sampler:
+          id: u_diffuseTexture
+          path: res/png/brick.png
+          mipmap: true
+          wrapS: REPEAT
+          wrapT: REPEAT
+          minFilter: NEAREST_MIPMAP_LINEAR
+          magFilter: LINEAR
+        # render state
+        renderState:
+          cullFace: true
+          depthTest: true
+
+    - id: directional
+      pass:
+        id: 0
+        # shaders
+        vertexShader: res/shaders/textured.vert
+        fragmentShader: res/shaders/textured.frag
+        defines: TEXTURE_REPEAT;DIRECTIONAL_LIGHT_COUNT 1
+        # uniforms
+        u_worldViewProjectionMatrix: WORLD_VIEW_PROJECTION_MATRIX
+        u_inverseTransposeWorldViewMatrix: INVERSE_TRANSPOSE_WORLD_VIEW_MATRIX
+        # samplers
+        sampler:
+          id: u_diffuseTexture
+          path: res/png/brick.png
+          mipmap: true
+          wrapS: REPEAT
+          wrapT: REPEAT
+          minFilter: NEAREST_MIPMAP_LINEAR
+          magFilter: LINEAR
+        # render state
+        renderState:
+          cullFace: true
+          depthTest: true
+
+    - id: directionalSpecular
+      pass:
+        id: 0
+        # shaders
+        vertexShader: res/shaders/textured.vert
+        fragmentShader: res/shaders/textured.frag
+        defines: TEXTURE_REPEAT;SPECULAR;DIRECTIONAL_LIGHT_COUNT 1
+        # uniforms
+        u_worldViewMatrix: WORLD_VIEW_MATRIX
+        u_worldViewProjectionMatrix: WORLD_VIEW_PROJECTION_MATRIX
+        u_inverseTransposeWorldViewMatrix: INVERSE_TRANSPOSE_WORLD_VIEW_MATRIX
+        # samplers
+        sampler:
+          id: u_diffuseTexture
+          path: res/png/brick.png
+          mipmap: true
+          wrapS: REPEAT
+          wrapT: REPEAT
+          minFilter: NEAREST_MIPMAP_LINEAR
+          magFilter: LINEAR
+        # render state
+        renderState:
+          cullFace: true
+          depthTest: true
+
+    - id: directionalBumped
+      pass:
+        id: 0
+        # shaders
+        vertexShader: res/shaders/textured.vert
+        fragmentShader: res/shaders/textured.frag
+        defines: TEXTURE_REPEAT;BUMPED;DIRECTIONAL_LIGHT_COUNT 1
+        # uniforms
+        u_worldViewProjectionMatrix: WORLD_VIEW_PROJECTION_MATRIX
+        u_inverseTransposeWorldViewMatrix: INVERSE_TRANSPOSE_WORLD_VIEW_MATRIX
+        # samplers
+        sampler:
+          - id: u_diffuseTexture
+            path: res/png/brick.png
+            mipmap: true
+            wrapS: REPEAT
+            wrapT: REPEAT
+            minFilter: NEAREST_MIPMAP_LINEAR
+            magFilter: LINEAR
+          - id: u_normalmapTexture
+            path: res/png/brickn.png
+            mipmap: true
+            wrapS: REPEAT
+            wrapT: REPEAT
+            minFilter: NEAREST_MIPMAP_LINEAR
+            magFilter: LINEAR
+        # render state
+        renderState:
+          cullFace: true
+          depthTest: true
+
+    - id: directionalSpecularBumped
+      pass:
+        id: 0
+        # shaders
+        vertexShader: res/shaders/textured.vert
+        fragmentShader: res/shaders/textured.frag
+        defines: TEXTURE_REPEAT;SPECULAR;BUMPED;DIRECTIONAL_LIGHT_COUNT 1
+        # uniforms
+        u_cameraPosition: CAMERA_VIEW_POSITION
+        u_worldViewMatrix: WORLD_VIEW_MATRIX
+        u_worldViewProjectionMatrix: WORLD_VIEW_PROJECTION_MATRIX
+        u_inverseTransposeWorldViewMatrix: INVERSE_TRANSPOSE_WORLD_VIEW_MATRIX
+        # samplers
+        sampler:
+          - id: u_diffuseTexture
+            path: res/png/brick.png
+            mipmap: true
+            wrapS: REPEAT
+            wrapT: REPEAT
+            minFilter: NEAREST_MIPMAP_LINEAR
+            magFilter: LINEAR
+          - id: u_normalmapTexture
+            path: res/png/brickn.png
+            mipmap: true
+            wrapS: REPEAT
+            wrapT: REPEAT
+            minFilter: NEAREST_MIPMAP_LINEAR
+            magFilter: LINEAR
+        # render state
+        renderState:
+          cullFace: true
+          depthTest: true
+
+    - id: spot
+      pass:
+        id: 0
+        # shaders
+        vertexShader: res/shaders/textured.vert
+        fragmentShader: res/shaders/textured.frag
+        defines: TEXTURE_REPEAT;SPOT_LIGHT_COUNT 1
+        # uniforms
+        u_worldViewMatrix: WORLD_VIEW_MATRIX
+        u_worldViewProjectionMatrix: WORLD_VIEW_PROJECTION_MATRIX
+        u_inverseTransposeWorldViewMatrix: INVERSE_TRANSPOSE_WORLD_VIEW_MATRIX
+        # samplers
+        sampler:
+          id: u_diffuseTexture
+          path: res/png/brick.png
+          mipmap: true
+          wrapS: REPEAT
+          wrapT: REPEAT
+          minFilter: NEAREST_MIPMAP_LINEAR
+          magFilter: LINEAR
+        # render state
+        renderState:
+          cullFace: true
+          depthTest: true
+
+    - id: spotSpecular
+      pass:
+        id: 0
+        # shaders
+        vertexShader: res/shaders/textured.vert
+        fragmentShader: res/shaders/textured.frag
+        defines: TEXTURE_REPEAT;SPECULAR;SPOT_LIGHT_COUNT 1
+        # uniforms
+        u_worldViewMatrix: WORLD_VIEW_MATRIX
+        u_worldViewProjectionMatrix: WORLD_VIEW_PROJECTION_MATRIX
+        u_inverseTransposeWorldViewMatrix: INVERSE_TRANSPOSE_WORLD_VIEW_MATRIX
+        # samplers
+        sampler:
+          id: u_diffuseTexture
+          path: res/png/brick.png
+          mipmap: true
+          wrapS: REPEAT
+          wrapT: REPEAT
+          minFilter: NEAREST_MIPMAP_LINEAR
+          magFilter: LINEAR
+        # render state
+        renderState:
+          cullFace: true
+          depthTest: true
+
+    - id: spotBumped
+      pass:
+        id: 0
+        # shaders
+        vertexShader: res/shaders/textured.vert
+        fragmentShader: res/shaders/textured.frag
+        defines: TEXTURE_REPEAT;BUMPED;SPOT_LIGHT_COUNT 1
+        # uniforms
+        u_worldViewMatrix: WORLD_VIEW_MATRIX
+        u_worldViewProjectionMatrix: WORLD_VIEW_PROJECTION_MATRIX
+        u_inverseTransposeWorldViewMatrix: INVERSE_TRANSPOSE_WORLD_VIEW_MATRIX
+        # samplers
+        sampler:
+          - id: u_diffuseTexture
+            path: res/png/brick.png
+            mipmap: true
+            wrapS: REPEAT
+            wrapT: REPEAT
+            minFilter: NEAREST_MIPMAP_LINEAR
+            magFilter: LINEAR
+          - id: u_normalmapTexture
+            path: res/png/brickn.png
+            mipmap: true
+            wrapS: REPEAT
+            wrapT: REPEAT
+            minFilter: NEAREST_MIPMAP_LINEAR
+            magFilter: LINEAR
+        # render state
+        renderState:
+          cullFace: true
+          depthTest: true
+
+    - id: spotSpecularBumped
+      pass:
+        id: 0
+        # shaders
+        vertexShader: res/shaders/textured.vert
+        fragmentShader: res/shaders/textured.frag
+        defines: TEXTURE_REPEAT;SPECULAR;BUMPED;SPOT_LIGHT_COUNT 1
+        # uniforms
+        u_cameraPosition: CAMERA_VIEW_POSITION
+        u_worldViewMatrix: WORLD_VIEW_MATRIX
+        u_worldViewProjectionMatrix: WORLD_VIEW_PROJECTION_MATRIX
+        u_inverseTransposeWorldViewMatrix: INVERSE_TRANSPOSE_WORLD_VIEW_MATRIX
+        # samplers
+        sampler:
+          - id: u_diffuseTexture
+            path: res/png/brick.png
+            mipmap: true
+            wrapS: REPEAT
+            wrapT: REPEAT
+            minFilter: NEAREST_MIPMAP_LINEAR
+            magFilter: LINEAR
+          - id: u_normalmapTexture
+            path: res/png/brickn.png
+            mipmap: true
+            wrapS: REPEAT
+            wrapT: REPEAT
+            minFilter: NEAREST_MIPMAP_LINEAR
+            magFilter: LINEAR
+        # render state
+        renderState:
+          cullFace: true
+          depthTest: true
+
+    - id: point
+      pass:
+        id: 0
+        # shaders
+        vertexShader: res/shaders/textured.vert
+        fragmentShader: res/shaders/textured.frag
+        defines: TEXTURE_REPEAT;POINT_LIGHT_COUNT 1
+        # uniforms
+        u_worldViewMatrix: WORLD_VIEW_MATRIX
+        u_worldViewProjectionMatrix: WORLD_VIEW_PROJECTION_MATRIX
+        u_inverseTransposeWorldViewMatrix: INVERSE_TRANSPOSE_WORLD_VIEW_MATRIX
+        # samplers
+        sampler:
+          id: u_diffuseTexture
+          path: res/png/brick.png
+          mipmap: true
+          wrapS: REPEAT
+          wrapT: REPEAT
+          minFilter: NEAREST_MIPMAP_LINEAR
+          magFilter: LINEAR
+        # render state
+        renderState:
+          cullFace: true
+          depthTest: true
+
+    - id: pointSpecular
+      pass:
+        id: 0
+        # shaders
+        vertexShader: res/shaders/textured.vert
+        fragmentShader: res/shaders/textured.frag
+        defines: TEXTURE_REPEAT;SPECULAR;POINT_LIGHT_COUNT 1
+        # uniforms
+        u_cameraPosition: CAMERA_VIEW_POSITION
+        u_worldViewMatrix: WORLD_VIEW_MATRIX
+        u_worldViewProjectionMatrix: WORLD_VIEW_PROJECTION_MATRIX
+        u_inverseTransposeWorldViewMatrix: INVERSE_TRANSPOSE_WORLD_VIEW_MATRIX
+        # samplers
+        sampler:
+          id: u_diffuseTexture
+          path: res/png/brick.png
+          mipmap: true
+          wrapS: REPEAT
+          wrapT: REPEAT
+          minFilter: NEAREST_MIPMAP_LINEAR
+          magFilter: LINEAR
+        # render state
+        renderState:
+          cullFace: true
+          depthTest: true
+
+    - id: pointBumped
+      pass:
+        id: 0
+        # shaders
+        vertexShader: res/shaders/textured.vert
+        fragmentShader: res/shaders/textured.frag
+        defines: TEXTURE_REPEAT;BUMPED;POINT_LIGHT_COUNT 1
+        # uniforms
+        u_worldViewMatrix: WORLD_VIEW_MATRIX
+        u_worldViewProjectionMatrix: WORLD_VIEW_PROJECTION_MATRIX
+        u_inverseTransposeWorldViewMatrix: INVERSE_TRANSPOSE_WORLD_VIEW_MATRIX
+        # samplers
+        sampler:
+          - id: u_diffuseTexture
+            path: res/png/brick.png
+            mipmap: true
+            wrapS: REPEAT
+            wrapT: REPEAT
+            minFilter: NEAREST_MIPMAP_LINEAR
+            magFilter: LINEAR
+          - id: u_normalmapTexture
+            path: res/png/brickn.png
+            mipmap: true
+            wrapS: REPEAT
+            wrapT: REPEAT
+            minFilter: NEAREST_MIPMAP_LINEAR
+            magFilter: LINEAR
+        # render state
+        renderState:
+          cullFace: true
+          depthTest: true
+
+    - id: pointSpecularBumped
+      pass:
+        id: 0
+        # shaders
+        vertexShader: res/shaders/textured.vert
+        fragmentShader: res/shaders/textured.frag
+        defines: TEXTURE_REPEAT;SPECULAR;BUMPED;POINT_LIGHT_COUNT 1
+        # uniforms
+        u_cameraPosition: CAMERA_VIEW_POSITION
+        u_worldViewMatrix: WORLD_VIEW_MATRIX
+        u_worldViewProjectionMatrix: WORLD_VIEW_PROJECTION_MATRIX
+        u_inverseTransposeWorldViewMatrix: INVERSE_TRANSPOSE_WORLD_VIEW_MATRIX
+        # samplers
+        sampler:
+          - id: u_diffuseTexture
+            path: res/png/brick.png
+            mipmap: true
+            wrapS: REPEAT
+            wrapT: REPEAT
+            minFilter: NEAREST_MIPMAP_LINEAR
+            magFilter: LINEAR
+          - id: u_normalmapTexture
+            path: res/png/brickn.png
+            mipmap: true
+            wrapS: REPEAT
+            wrapT: REPEAT
+            minFilter: NEAREST_MIPMAP_LINEAR
+            magFilter: LINEAR
+        # render state
+        renderState:
+          cullFace: true
+          depthTest: true

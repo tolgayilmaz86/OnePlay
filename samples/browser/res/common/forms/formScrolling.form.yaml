@@ -1,0 +1,46 @@
+form:
+  id: scrolling
+  layout: LAYOUT_VERTICAL
+  size: [600, 600]
+  scroll: SCROLL_BOTH
+  scrollBarsAutoHide: true
+
+  label:
+    - id: label1
+      style: Panel
+      width: 4000
+      height: 200
+      text: Label!  Label!  Label!  Label!  Label!  Label!  Label!  Label!  Label!  Label!  Label!  Label!  Label!  Label!  Label!  Label!  Label!  Label!  Label!  Label!  Label!  Label!  Label!  Label!  Label!  Label!  Label!  Label!
+    - {id: otherLabel, extends: label1}
+    - {id: otherLabel, extends: label1}
+    - {id: otherLabel, extends: label1}
+    - {id: otherLabel, extends: label1}
+    - {id: otherLabel, extends: label1}
+    - {id: otherLabel, extends: label1}
+    - {id: otherLabel, extends: label1}
+    - {id: otherLabel, extends: label1}
+    - {id: otherLabel, extends: label1}
+    - {id: otherLabel, extends: label1}
+    - {id: otherLabel, extends: label1}
+    - {id: otherLabel, extends: label1}
+    - {id: otherLabel, extends: label1}
+    - {id: otherLabel, extends: label1}
+    - {id: otherLabel, extends: label1}
+    - {id: otherLabel, extends: label1}
+    - {id: otherLabel, extends: label1}
+    - {id: otherLabel, extends: label1}
+    - {id: otherLabel, extends: label1}
+    - {id: otherLabel, extends: label1}
+    - {id: otherLabel, extends: label1}
+    - {id: otherLabel, extends: label1}
+    - {id: otherLabel, extends: label1}
+    - {id: otherLabel, extends: label1}
+    - {id: otherLabel, extends: label1}
+    - {id: otherLabel, extends: label1}
+    - {id: otherLabel, extends: label1}
+    - {id: otherLabel, extends: label1}
+    - {id: otherLabel, extends: label1}
+    - {id: otherLabel, extends: label1}
+    - {id: otherLabel, extends: label1}
+    - {id: otherLabel, extends: label1}
+    - {id: otherLabel, extends: label1}
